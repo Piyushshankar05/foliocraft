@@ -17,6 +17,7 @@
   <style id="modalPortfolioStyle"></style>
 </head>
 <body>
+  <div id="scrollProgressBar" class="scroll-progress-bar" aria-hidden="true"></div>
   <div id="appChrome">
     <header class="site-header">
       <div class="header-inner">
@@ -53,6 +54,27 @@
       <!-- TAB 1: UPLOAD / HOME -->
       <section id="tab-upload" class="tab-panel active">
         <div class="hero">
+          <div class="hero-3d-stage" aria-hidden="true">
+            <div class="hero-3d-object" id="hero3dObject">
+              <div class="h3d-layer h3d-back"></div>
+              <div class="h3d-layer h3d-mid">
+                <div class="h3d-bar h3d-bar-accent"></div>
+                <div class="h3d-bar"></div>
+                <div class="h3d-bar h3d-bar-sm"></div>
+                <div class="h3d-chips"><span></span><span></span><span></span></div>
+              </div>
+              <div class="h3d-layer h3d-front">
+                <div class="h3d-avatar"></div>
+                <div class="h3d-lines">
+                  <div class="h3d-bar h3d-bar-accent"></div>
+                  <div class="h3d-bar h3d-bar-sm"></div>
+                </div>
+                <div class="h3d-badge">ATS 96%</div>
+              </div>
+              <div class="h3d-orb h3d-orb-1"></div>
+              <div class="h3d-orb h3d-orb-2"></div>
+            </div>
+          </div>
           <span class="pill-badge">288 Design Templates &middot; Drag &amp; Drop Editor &middot; Photo Upload</span>
           <h1>Build a proper <span class="gradient-text">portfolio website</span> from your CV</h1>
           <p class="hero-sub">
@@ -561,5 +583,6 @@
 
   <script src="/static/portfolio-renderer.js"></script>
   <script src="/static/app.js"></script>
+  <script src="/static/motion3d.js" defer></script>
 </body>
 </html>
