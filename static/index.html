@@ -444,6 +444,16 @@
             <div id="tipsList" class="tips-list"></div>
           </div>
         </div>
+
+        <div class="card rewrite-card hidden" id="rewriteCard" style="margin-top:18px;">
+          <div class="jd-head">
+            <div>
+              <h3>Smart Bullet Rewriter (AI-Free)</h3>
+              <p class="muted">Weak phrases detected in your CV. Upgrade them to action-verb bullets with 1 click.</p>
+            </div>
+          </div>
+          <div id="rewriteList" class="rewrite-list"></div>
+        </div>
       </section>
 
       <!-- TAB 4: SHARE & EXPORT -->
@@ -460,9 +470,36 @@
 
         <div class="share-grid">
           <div class="card share-card-main">
-            <div class="share-badge">Instant Public Portfolio Link</div>
+            <div class="share-top-row">
+              <div class="share-badge">Permanent Short Portfolio Link</div>
+              <div class="views-pill" id="viewsPill">
+                <span id="viewCountText">0 views</span>
+                <button type="button" id="refreshViewsBtn" class="views-refresh" title="Refresh views">&#8635;</button>
+              </div>
+            </div>
             <h3>Share your live link anywhere</h3>
-            <p class="muted">Anyone who opens this link sees <strong>only your clean full-screen portfolio website</strong> with your photo, layout, and colors — no editor or upload screen.</p>
+            <p class="muted">Short, WhatsApp-ready link showing <strong>only your read-only portfolio</strong> with rich preview card, smooth 3D scroll, PDF download &amp; contact form.</p>
+
+            <div class="custom-slug-box">
+              <div class="field-grid" style="margin-bottom:8px;">
+                <label class="field" style="margin-bottom:0;">
+                  <span>Custom Username (optional)</span>
+                  <div class="slug-input-wrap">
+                    <span class="slug-prefix">/p/</span>
+                    <input type="text" id="customSlugInput" class="input" placeholder="piyushshankar" maxlength="35" />
+                    <button type="button" id="checkSlugBtn" class="btn btn-ghost btn-xs">Check</button>
+                  </div>
+                </label>
+                <label class="field" style="margin-bottom:0;">
+                  <span>Edit PIN (4–12 chars, to update same link)</span>
+                  <input type="password" id="editPinInput" class="input" placeholder="e.g. 2468" maxlength="12" autocomplete="new-password" />
+                </label>
+              </div>
+              <div class="slug-status-row">
+                <span id="slugStatusText" class="muted tiny-label">Leave blank for an auto short link, or pick a custom name + PIN to update later.</span>
+                <button type="button" id="publishCustomBtn" class="btn btn-primary btn-xs">Publish / Update Link</button>
+              </div>
+            </div>
 
             <div class="link-box">
               <input type="text" id="shareLinkInput" class="input link-input" readonly />
@@ -482,8 +519,14 @@
           </div>
 
           <div class="card export-card">
-            <h3>Download &amp; Host Free</h3>
-            <p class="muted">Want a super short custom link like <code>yourname.vercel.app</code> or <code>yourname.github.io</code> (with full-quality photo)? Download this single HTML file.</p>
+            <h3>QR Code &amp; Export</h3>
+            <div class="qr-box">
+              <img id="qrCodeImg" class="qr-img hidden" alt="Portfolio QR Code" width="148" height="148" />
+              <div class="qr-info">
+                <p class="muted small" style="margin:0 0 10px;">Scan to open your portfolio instantly on any phone — great for resumes &amp; slides.</p>
+                <a id="downloadQrBtn" class="btn btn-secondary btn-sm hidden" download="portfolio-qr.png" target="_blank" rel="noopener noreferrer">Download QR PNG</a>
+              </div>
+            </div>
             <div class="export-actions">
               <button id="downloadHtmlBtn" class="btn btn-primary btn-block">Download Standalone .html</button>
               <button id="downloadJsonBtn" class="btn btn-ghost btn-block">Download Portfolio JSON</button>
@@ -491,6 +534,17 @@
             </div>
             <p class="muted tiny-note">Tip: Rename the downloaded file to <code>index.html</code> and drop it on Netlify Drop or GitHub Pages for a clean permanent URL.</p>
           </div>
+        </div>
+
+        <div class="card inbox-card" id="inboxCard" style="margin-top:18px;">
+          <div class="jd-head">
+            <div>
+              <h3>Visitor Messages Inbox</h3>
+              <p class="muted">Messages sent via the &ldquo;Send Message&rdquo; button on your live <code>/p/</code> link (protected by your Edit PIN).</p>
+            </div>
+            <button type="button" id="loadInboxBtn" class="btn btn-secondary btn-sm">Load Messages</button>
+          </div>
+          <div id="inboxList" class="inbox-list"><p class="muted small" style="margin:0;">Publish with an Edit PIN above, then click Load Messages anytime to read visitor inquiries.</p></div>
         </div>
       </section>
     </main>
