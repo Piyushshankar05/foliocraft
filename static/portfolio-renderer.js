@@ -276,14 +276,22 @@ ${s}.pf-section { padding: ${secPad} 0 6px; position: relative; }
 ${s}.pf-section-title { margin: 0 0 16px; font-family: var(--pf-display); font-size: 1.28rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
 ${s}.pf-section-title::after { content: ""; flex: 1; height: 1px; background: var(--pf-border); }
 ${s}.pf-skills { display: flex; flex-wrap: wrap; gap: 9px; }
-${s}.pf-skill { padding: 6px 13px; border-radius: ${cardStyle === "sharp" || layoutKey === "bento" ? "5px" : "999px"}; background: ${cardBg}; border: 1px solid var(--pf-border); color: var(--pf-text); font-size: 0.85rem; font-weight: 500; ${cardExtra} }
-${s}.pf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 15px; }
-${s}.pf-card { background: ${cardBg}; border: 1px solid var(--pf-border); border-radius: ${cardRadius}; padding: 20px; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.16s ease, transform 0.16s ease; ${cardExtra} }
+${s}.pf-skill-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+${s}.pf-skill-group { background: ${cardBg}; border: 1px solid var(--pf-border); border-radius: ${cardRadius}; padding: 14px 16px; ${cardExtra} }
+${s}.pf-skill-group-title { font-family: var(--pf-mono); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--pf-accent-2); margin: 0 0 10px; }
+${s}.pf-skill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: ${cardStyle === "sharp" || layoutKey === "bento" ? "5px" : "999px"}; background: var(--pf-surface-2); border: 1px solid var(--pf-border); color: var(--pf-text); font-size: 0.83rem; font-weight: 500; }
+${s}.pf-skill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--pf-accent); flex-shrink: 0; }
+${s}.pf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 16px; }
+${s}.pf-card { background: ${cardBg}; border: 1px solid var(--pf-border); border-radius: ${cardRadius}; padding: 18px; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.16s ease, transform 0.16s ease; overflow: hidden; ${cardExtra} }
 ${s}.pf-card:hover { border-color: var(--pf-accent); transform: translateY(-2px); }
+${s}.pf-proj-thumb { width: calc(100% + 36px); margin: -18px -18px 6px; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-bottom: 1px solid var(--pf-border); background: var(--pf-surface-2); }
 ${s}.pf-card-title { margin: 0; font-size: 1.04rem; font-weight: 700; color: var(--pf-text); }
 ${s}.pf-card-sub { color: var(--pf-accent-2); font-size: 0.8rem; font-family: var(--pf-mono); }
 ${s}.pf-card-desc { margin: 0; color: var(--pf-muted); font-size: 0.91rem; }
-${s}.pf-link-out { margin-top: auto; color: var(--pf-badge-text); font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+${s}.pf-proj-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
+${s}.pf-link-out { color: var(--pf-badge-text); font-size: 0.84rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+${s}.pf-link-out:hover { text-decoration: underline; }
+${s}.pf-link-demo { color: #10b981; }
 ${s}.pf-timeline { display: flex; flex-direction: column; gap: 14px; }
 ${s}.pf-exp-card { background: ${cardBg}; border: 1px solid var(--pf-border); border-left: 3px solid var(--pf-accent); border-radius: ${cardRadius}; padding: 18px 20px; ${cardExtra} }
 ${s}.pf-exp-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
@@ -398,7 +406,25 @@ ${s}[contenteditable="true"]:focus { box-shadow: 0 0 0 2px var(--pf-accent); }
     if (key === "skills") {
       const skills = (d.skills || []).filter(Boolean);
       if (!skills.length) return "";
-      body = `<div class="pf-skills">${skills.map((sk) => `<span class="pf-skill">${escapeHtml(sk)}</span>`).join("")}</div>`;
+      const cats = [
+        { name: "Frontend & UI", re: /\b(html|css|sass|tailwind|bootstrap|react|next\.?js|vue|angular|svelte|javascript|typescript|ui|ux|figma|redux|vite|jquery)\b/i },
+        { name: "Backend & APIs", re: /\b(python|node\.?js|express|fastapi|django|flask|starlette|java|spring|go|golang|rust|php|laravel|c#|dotnet|graphql|rest|api|sql|postgres|postgresql|mysql|mongodb|redis|sqlite|prisma)\b/i },
+        { name: "AI / Data Science", re: /\b(ml|ai|machine learning|deep learning|data|pandas|numpy|scikit|sklearn|pytorch|tensorflow|nlp|llm|opencv|power bi|tableau|excel|spark|statistics|matplotlib|seaborn|keras)\b/i },
+        { name: "Cloud & Tools", re: /\b(git|github|gitlab|docker|kubernetes|aws|azure|gcp|google cloud|vercel|netlify|linux|bash|ci\/cd|jenkins|terraform|jira|postman|firebase|supabase)\b/i },
+      ];
+      const buckets = {};
+      skills.forEach((sk) => {
+        const hit = cats.find((c) => c.re.test(sk));
+        const g = hit ? hit.name : "Core Skills";
+        if (!buckets[g]) buckets[g] = [];
+        buckets[g].push(sk);
+      });
+      const groupKeys = Object.keys(buckets);
+      if (groupKeys.length >= 2) {
+        body = `<div class="pf-skill-groups">${groupKeys.map((gk) => `<div class="pf-skill-group"><div class="pf-skill-group-title">${escapeHtml(gk)}</div><div class="pf-skills">${buckets[gk].map((sk) => `<span class="pf-skill">${escapeHtml(sk)}</span>`).join("")}</div></div>`).join("")}</div>`;
+      } else {
+        body = `<div class="pf-skills">${skills.map((sk) => `<span class="pf-skill">${escapeHtml(sk)}</span>`).join("")}</div>`;
+      }
     } else if (key === "experience") {
       const exp = (d.experience || []).filter((e) => e && (e.role || e.company));
       if (!exp.length) return "";
@@ -417,11 +443,17 @@ ${s}[contenteditable="true"]:focus { box-shadow: 0 0 0 2px var(--pf-accent); }
       if (!proj.length) return "";
       body = `<div class="pf-grid">${proj.map((p) => {
         const link = sanitizeUrl(p.link);
+        const demo = sanitizeUrl(p.demo);
+        const thumb = sanitizeImageSrc(p.image);
+        const links = [];
+        if (demo) links.push(`<a class="pf-link-out pf-link-demo" href="${escapeHtml(demo)}" target="_blank" rel="noopener noreferrer">Live Demo &#8599;</a>`);
+        if (link) links.push(`<a class="pf-link-out" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">${demo ? "GitHub" : "View Project"} &#8599;</a>`);
         return `<article class="pf-card">
+          ${thumb ? `<img class="pf-proj-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(p.name || "Project")}" loading="lazy" />` : ""}
           <h3 class="pf-card-title">${escapeHtml(p.name || "")}</h3>
           ${p.tech ? `<div class="pf-card-sub">${escapeHtml(p.tech)}</div>` : ""}
           ${p.description ? `<p class="pf-card-desc">${escapeHtml(p.description)}</p>` : ""}
-          ${link ? `<a class="pf-link-out" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">View Project &rarr;</a>` : ""}
+          ${links.length ? `<div class="pf-proj-links">${links.join("")}</div>` : ""}
         </article>`;
       }).join("")}</div>`;
     } else if (key === "education") {
@@ -501,6 +533,11 @@ ${s}[contenteditable="true"]:focus { box-shadow: 0 0 0 2px var(--pf-accent); }
 
     const cta = [];
     if (email) cta.push(`<a class="pf-btn pf-btn-primary" href="mailto:${escapeHtml(email)}">Contact Me</a>`);
+    const waDigits = phone.replace(/\D+/g, "");
+    if (waDigits.length >= 10) {
+      const waMsg = encodeURIComponent(`Hi ${d.name || ""}, I saw your portfolio!`);
+      cta.push(`<a class="pf-btn pf-btn-ghost" href="https://wa.me/${waDigits}?text=${waMsg}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`);
+    }
     if (github) cta.push(`<a class="pf-btn pf-btn-ghost" href="${escapeHtml(github)}" target="_blank" rel="noopener noreferrer">GitHub</a>`);
     if (linkedin) cta.push(`<a class="pf-btn pf-btn-ghost" href="${escapeHtml(linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`);
     if (website) cta.push(`<a class="pf-btn pf-btn-ghost" href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer">Website</a>`);
