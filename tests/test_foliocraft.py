@@ -106,3 +106,40 @@ def test_api_endpoints_end_to_end() -> None:
     r_home = client.get("/")
     assert r_home.status_code == 200
     assert "FolioCraft" in r_home.text
+
+
+def test_short_link_publish_and_public_view(tmp_path: Path, monkeypatch) -> None:
+    import src.storage as storage_mod
+
+    monkeypatch.delenv("BLOB_READ_WRITE_TOKEN", raising=False)
+    monkeypatch.setattr(storage_mod, "LOCAL_STORE_DIR", tmp_path)
+
+    client = TestClient(app)
+    sample = client.get("/api/sample").json()["portfolio"]
+    sample["layout"] = "bento"
+    sample["theme"] = "violet"
+
+    pub = client.post("/api/publish", json={"portfolio": sample})
+    assert pub.status_code == 200
+    body = pub.json()
+    slug = body["id"]
+    assert "/p/" in body["url"]
+    assert len(body["url"]) < 80
+
+    # JSON fetch returns exact saved snapshot
+    got = client.get(f"/api/portfolio/{slug}")
+    assert got.status_code == 200
+    assert got.json()["name"] == "Aarav Verma"
+    assert got.json()["layout"] == "bento"
+
+    # Public HTML page has zero editor chrome and OG tags
+    page = client.get(f"/p/{slug}")
+    assert page.status_code == 200
+    assert "interactive: false" in page.text
+    assert 'id="appChrome"' not in page.text
+    assert "Aarav Verma" in page.text
+    assert "og:title" in page.text
+
+    # Invalid/missing slugs handled safely
+    assert client.get("/api/portfolio/..bad").status_code in (400, 404)
+    assert client.get("/p/does-not-exist-123").status_code == 404
