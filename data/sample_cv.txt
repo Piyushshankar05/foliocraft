@@ -1,0 +1,40 @@
+Aarav Verma
+Full-Stack & Machine Learning Developer
+Bengaluru, India | aarav.verma@example.com | +91 98765 43210
+github.com/aaravverma | linkedin.com/in/aaravverma | aaravverma.dev
+
+Summary
+Product-focused software developer with 2+ years of experience building scalable Python web apps, practical machine learning pipelines, and clean responsive interfaces. Passionate about shipping fast, accessible tools that solve everyday problems for students and teams.
+
+Skills
+Python, JavaScript, TypeScript, React, FastAPI, Starlette, SQL, PostgreSQL, Pandas, Scikit-learn, HTML, CSS, Tailwind CSS, Git, Docker, Vercel, REST APIs
+
+Experience
+Software Engineer Intern | BrightStack Labs | Jun 2025 - Present
+- Built an automated invoice-parsing API using Python and FastAPI that reduced manual entry time by 62% for 120+ small business users.
+- Designed responsive React dashboards with dark-mode support, improving average session duration by 34%.
+- Optimized PostgreSQL queries and added caching, cutting P95 response latency from 480ms to 140ms.
+
+Machine Learning Intern | DataNova Studio | Jan 2025 - May 2025
+- Trained and evaluated customer churn models using Scikit-learn and Pandas, achieving 89% F1 score with stratified cross-validation.
+- Automated weekly data quality checks with pytest, preventing 3 production data-leakage issues before launch.
+- Presented feature-importance insights to product stakeholders to guide retention campaigns.
+
+Projects
+StudyGenius | Python, Starlette, JavaScript, PWA | github.com/aaravverma/studygenius
+- Built a zero-API-key study app that converts PDFs and camera photos into MCQ quizzes, True/False drills, and 3D flashcards with voice dictation.
+
+ML Leakage Detector | Python, Pandas, Scikit-learn, Streamlit | github.com/aaravverma/ml-leakage-detector
+- Created an interactive educational dashboard comparing clean pipelines vs. intentionally leaky workflows with automated feature checks.
+
+PulseTrack Habit App | React, TypeScript, CSS | pulse-track.vercel.app
+- Launched a minimalist daily habit tracker featuring a 365-day activity heatmap, Pomodoro timer, and offline support.
+
+Education
+B.Tech in Computer Science | National Institute of Engineering | 2022 - 2026
+- CGPA: 8.7 / 10. Core coursework: Data Structures, Machine Learning, Databases, Operating Systems.
+
+Certifications
+- AWS Cloud Practitioner Foundational (2025)
+- DeepLearning.AI Machine Learning Specialization (2024)
+- First Prize — Campus Full-Stack Hackathon (2025)
