@@ -478,18 +478,11 @@
       document.title = (data.name || "Portfolio") + " — FolioCraft";
       $("appChrome").classList.add("hidden");
       $("publicPortfolioView").classList.remove("hidden");
-      $("forkPublicBtn").onclick = () => {
-        state.portfolio = data; state.source = (data.name || "shared") + " (Shared Copy)"; state.rawText = buildTextFromPortfolio(data); state.analysis = null;
-        window.history.replaceState(null, "", window.location.pathname);
-        $("publicPortfolioView").classList.add("hidden"); $("appChrome").classList.remove("hidden");
-        document.title = "FolioCraft — CV to Portfolio & ATS Analyzer";
-        enableWorkspaceTabs(true); updateAtsNavBadge(); populateEditor(); switchTab("portfolio");
-        showToast("Loaded into editor! Customize and generate your own link.", "success");
-      };
       $("buildOwnBtn").onclick = (e) => {
         e.preventDefault();
         window.history.replaceState(null, "", window.location.pathname);
-        $("publicPortfolioView").classList.add("hidden"); $("appChrome").classList.remove("hidden");
+        $("publicPortfolioView").classList.add("hidden");
+        $("appChrome").classList.remove("hidden");
         document.title = "FolioCraft — CV to Portfolio & ATS Analyzer";
         switchTab("upload");
       };
