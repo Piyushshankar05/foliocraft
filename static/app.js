@@ -88,7 +88,7 @@
       return;
     }
     state.activeTab = tabName;
-    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+    document.querySelectorAll(".nav-btn, .mb-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
     document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + tabName));
     if (tabName === "portfolio") renderPortfolioPreview();
     if (tabName === "share") updateShareLink();
@@ -99,7 +99,13 @@
     $("newCvBtn").classList.toggle("hidden", !en);
   }
   function updateAtsNavBadge() {
-    $("atsNavBtn").textContent = state.analysis && typeof state.analysis.score === "number" ? `ATS (${state.analysis.score})` : "ATS Analyzer";
+    const hasScore = state.analysis && typeof state.analysis.score === "number";
+    $("atsNavBtn").textContent = hasScore ? `ATS (${state.analysis.score})` : "ATS Analyzer";
+    const mb = $("mbAtsBtn");
+    if (mb) {
+      const span = mb.querySelector("span");
+      if (span) span.textContent = hasScore ? `ATS ${state.analysis.score}` : "ATS";
+    }
   }
 
   /* ---------- Template Gallery (288 Designs!) ---------- */
@@ -640,7 +646,18 @@
     $("themeToggle").addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
     $("brandLink").addEventListener("click", (e) => { e.preventDefault(); switchTab("upload"); });
     $("newCvBtn").addEventListener("click", () => { state.selectedFile = null; $("selectedFileLabel").classList.add("hidden"); $("cvFileInput").value = ""; switchTab("upload"); });
-    document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll(".nav-btn, .mb-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    // Mobile Studio Mode Switcher (Preview | Design | Edit)
+    document.querySelectorAll(".m-studio-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pane = btn.dataset.mPane;
+        $("tab-portfolio").setAttribute("data-mobile-pane", pane);
+        document.querySelectorAll(".m-studio-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        if (pane === "preview") renderPortfolioPreview();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
 
     const dz = $("dropzone"), fi = $("cvFileInput");
     dz.addEventListener("click", () => fi.click());
@@ -682,7 +699,14 @@
     $("templateGalleryGrid").addEventListener("click", (e) => {
       const card = e.target.closest("[data-tpl-id]"); if (!card) return;
       const tpl = R.TEMPLATES.find((t) => t.id === card.dataset.tplId);
-      if (tpl) { applyTemplate(tpl); closeGallery(); }
+      if (tpl) {
+      applyTemplate(tpl);
+      closeGallery();
+      if (window.innerWidth <= 768) {
+        $("tab-portfolio").setAttribute("data-mobile-pane", "preview");
+        document.querySelectorAll(".m-studio-btn").forEach((b) => b.classList.toggle("active", b.dataset.mPane === "preview"));
+      }
+    }
     });
 
     // Drag & Edit Toggle
