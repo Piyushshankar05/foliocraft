@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us — FolioCraft</title>
+  <meta name="description" content="Get in touch with the FolioCraft team for support, bug reports, feedback, privacy requests, or college placement collaborations." />
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/legal.css" />
+</head>
+<body>
+  <header class="legal-header">
+    <div class="legal-header-inner">
+      <a href="/" class="legal-brand">
+        <span class="legal-brand-badge">FC</span>
+        <span>FolioCraft</span>
+      </a>
+      <nav class="legal-nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/contact" class="active">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="legal-main">
+    <section class="legal-hero">
+      <span class="legal-eyebrow">Contact</span>
+      <h1>We&apos;d Love to Hear From You</h1>
+      <p>Questions about your published portfolio link, ATS feedback, bug reports, link removal requests, or college/bootcamp partnerships? Reach out anytime.</p>
+    </section>
+
+    <section class="contact-grid">
+      <div class="legal-card">
+        <h2>Direct Channels</h2>
+        <div class="contact-item">
+          <strong>Support Email</strong>
+          <a href="mailto:support@foliocraft.app">support@foliocraft.app</a>
+        </div>
+        <div class="contact-item">
+          <strong>Bug Reports &amp; Feature Requests</strong>
+          <a href="https://github.com/Piyushshankar05/foliocraft/issues" target="_blank" rel="noopener noreferrer">Open a GitHub Issue &rarr;</a>
+        </div>
+        <div class="contact-item">
+          <strong>Response Time</strong>
+          <span>Usually within 24&ndash;48 hours</span>
+        </div>
+        <div class="contact-item">
+          <strong>Portfolio Removal Requests</strong>
+          <span>Include your exact <code>/p/username</code> link and reason so we can review and assist quickly.</span>
+        </div>
+      </div>
+
+      <div class="legal-card">
+        <h2>Send a Quick Message</h2>
+        <p style="font-size:0.86rem;color:#94a3b8;margin-bottom:14px;">Fill out this form to launch your email app with a pre-filled message, or copy the formatted text to send anywhere.</p>
+        <form id="siteContactForm">
+          <div class="form-field">
+            <label for="cName">Your Name</label>
+            <input type="text" id="cName" placeholder="e.g. Aarav Verma" required maxlength="80" />
+          </div>
+          <div class="form-field">
+            <label for="cEmail">Your Email</label>
+            <input type="email" id="cEmail" placeholder="you@example.com" required maxlength="120" />
+          </div>
+          <div class="form-field">
+            <label for="cTopic">Topic</label>
+            <select id="cTopic">
+              <option value="General Support">General Support</option>
+              <option value="Bug Report">Bug Report</option>
+              <option value="Feature Request">Feature Request</option>
+              <option value="Link Removal / Privacy">Link Removal / Privacy Request</option>
+              <option value="Business / College Partnership">Business / College Partnership</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="cMessage">Message</label>
+            <textarea id="cMessage" rows="4" placeholder="Describe your question, link, or feedback..." required maxlength="2000"></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="legal-btn legal-btn-primary">Open Email Draft</button>
+            <button type="button" id="copyMsgBtn" class="legal-btn legal-btn-secondary">Copy Message</button>
+          </div>
+          <div class="form-note" id="contactNote"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="legal-card">
+      <h2>Frequently Asked Questions</h2>
+      <h3>Is FolioCraft free to use?</h3>
+      <p>Yes. Uploading a CV, customizing templates, running ATS checks, exporting standalone HTML, and sharing short <code>/p/</code> links are currently free with no account required.</p>
+      <h3>I forgot the Edit PIN for my published portfolio link. What should I do?</h3>
+      <p>For security, Edit PINs are stored only as salted PBKDF2-SHA256 hashes and cannot be viewed or recovered. You can publish a fresh link with a new username and PIN anytime, or request removal of the old link via email.</p>
+      <h3>How do I report inappropriate or unauthorized content?</h3>
+      <p>Please email us or open a GitHub issue with the exact portfolio URL and brief details. Valid abuse or copyright claims are reviewed promptly.</p>
+    </section>
+  </main>
+
+  <footer class="legal-footer">
+    <div class="legal-footer-inner">
+      <span><strong>FolioCraft</strong> &copy; 2027 &mdash; Free CV to Portfolio &amp; ATS Analyzer</span>
+      <div class="legal-footer-links">
+        <a href="/about">About Us</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var form = document.getElementById("siteContactForm");
+      var note = document.getElementById("contactNote");
+      function buildBody() {
+        var name = document.getElementById("cName").value.trim();
+        var email = document.getElementById("cEmail").value.trim();
+        var topic = document.getElementById("cTopic").value;
+        var msg = document.getElementById("cMessage").value.trim();
+        return {
+          subject: "[FolioCraft - " + topic + "] from " + (name || "Visitor"),
+          body: "Name: " + name + "\nEmail: " + email + "\nTopic: " + topic + "\n\n" + msg
+        };
+      }
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var d = buildBody();
+        window.location.href = "mailto:support@foliocraft.app?subject=" + encodeURIComponent(d.subject) + "&body=" + encodeURIComponent(d.body);
+        note.textContent = "Email draft opened in your default mail app. You can also copy the message or open a GitHub issue.";
+      });
+      document.getElementById("copyMsgBtn").addEventListener("click", async function () {
+        var d = buildBody();
+        var full = d.subject + "\n\n" + d.body;
+        try {
+          await navigator.clipboard.writeText(full);
+          note.textContent = "Message copied to clipboard!";
+        } catch (_e) {
+          note.textContent = "Please copy the message text manually.";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
