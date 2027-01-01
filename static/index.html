@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090d16" />
   <title>FolioCraft — CV to Portfolio &amp; ATS Analyzer</title>
-  <meta name="description" content="Upload your CV to get an instant ATS score, job keyword match, and a live shareable portfolio website link — 100% free, no login required." />
+  <meta name="description" content="Upload your CV, add your photo, customize 4 portfolio layouts &amp; 6 themes, preview full-screen, and share your live portfolio link — 100% free." />
   <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
   <style id="dynamicPortfolioStyle"></style>
+  <style id="modalPortfolioStyle"></style>
 </head>
 <body>
-  <!-- App Chrome (hidden automatically when viewing a shared portfolio link /#p=...) -->
   <div id="appChrome">
     <header class="site-header">
       <div class="header-inner">
@@ -25,8 +25,8 @@
 
         <nav class="main-nav" aria-label="Primary navigation">
           <button class="nav-btn active" data-tab="upload">Home</button>
-          <button class="nav-btn" data-tab="analyzer" data-requires-cv="true" disabled>ATS Analyzer</button>
-          <button class="nav-btn" data-tab="portfolio" data-requires-cv="true" disabled>Portfolio</button>
+          <button class="nav-btn" data-tab="portfolio" data-requires-cv="true" disabled>Portfolio Design</button>
+          <button class="nav-btn" data-tab="analyzer" data-requires-cv="true" disabled id="atsNavBtn">ATS Analyzer</button>
           <button class="nav-btn" data-tab="share" data-requires-cv="true" disabled>Share &amp; Export</button>
         </nav>
 
@@ -46,16 +46,15 @@
     </header>
 
     <main class="page-main">
-      <!-- Status / Toast Banner -->
       <div id="statusToast" class="toast hidden" role="status" aria-live="polite"></div>
 
       <!-- TAB 1: UPLOAD / HOME -->
       <section id="tab-upload" class="tab-panel active">
         <div class="hero">
-          <span class="pill-badge">100% Free &middot; Zero API Key &middot; Instant Shareable Link</span>
-          <h1>Turn your CV into an <span class="gradient-text">ATS report &amp; live portfolio</span></h1>
+          <span class="pill-badge">4 Layouts &middot; 6 Themes &middot; Photo Upload &middot; 100% Free</span>
+          <h1>Build a proper <span class="gradient-text">portfolio website</span> from your CV</h1>
           <p class="hero-sub">
-            Upload your PDF, DOCX, or paste your resume. Get an honest ATS score, job keyword match, and a shareable dark-mode portfolio link in seconds.
+            Upload your PDF or DOCX, add your photo, customize the layout &amp; colors, preview it full-screen, and share your live link when you love it.
           </p>
         </div>
 
@@ -76,15 +75,15 @@
 
           <div class="divider-row"><span>or paste your resume text</span></div>
 
-          <textarea id="cvTextInput" class="textarea" rows="7" placeholder="Paste your full CV / Resume text here (Name, Contact, Summary, Skills, Experience, Projects, Education)..."></textarea>
+          <textarea id="cvTextInput" class="textarea" rows="6" placeholder="Paste your full CV / Resume text here (Name, Contact, Summary, Skills, Experience, Projects, Education)..."></textarea>
 
           <details class="optional-jd">
-            <summary>Optional: Paste a Job Description to check keyword match</summary>
-            <textarea id="initialJdInput" class="textarea" rows="4" placeholder="Paste target job description here to compare required keywords against your resume..."></textarea>
+            <summary>Optional: Paste a Job Description for ATS keyword match</summary>
+            <textarea id="initialJdInput" class="textarea" rows="3" placeholder="Paste target job description here..."></textarea>
           </details>
 
           <div class="upload-actions">
-            <button id="parseBtn" class="btn btn-primary btn-lg">Analyze &amp; Build Portfolio</button>
+            <button id="parseBtn" class="btn btn-primary btn-lg">Build My Portfolio &rarr;</button>
             <button id="sampleBtn" class="btn btn-secondary btn-lg">Try Sample CV</button>
           </div>
           <div id="resumeDraftBanner" class="draft-banner hidden">
@@ -96,119 +95,126 @@
         <div class="feature-grid">
           <div class="feature-card">
             <div class="feature-num">01</div>
-            <h3>Smart ATS Score</h3>
-            <p>Instant 0–100 score across contact info, sections, skills, quantified metrics, action verbs, and job match.</p>
+            <h3>Your Photo &amp; 4 Layouts</h3>
+            <p>Upload your own profile photo (auto-compressed) and switch between Split, Sidebar, Centered &amp; Bento Grid designs.</p>
           </div>
           <div class="feature-card">
             <div class="feature-num">02</div>
-            <h3>Live Portfolio Builder</h3>
-            <p>Auto-fills your name, skills, projects, experience &amp; education into 4 clean themes you can edit live.</p>
+            <h3>Preview Before Sharing</h3>
+            <p>Inspect Desktop, Mobile, and Full-Screen visitor views first — tweak colors, fonts, or text until it feels perfect.</p>
           </div>
           <div class="feature-card">
             <div class="feature-num">03</div>
-            <h3>Instant Share Link</h3>
-            <p>Generate a compressed public URL (<code>/#p=...</code>) with zero login or database — or download a standalone <code>.html</code> file.</p>
+            <h3>Share Link + ATS Check</h3>
+            <p>Share one clean live link (<code>/#p=...</code>), download standalone <code>.html</code>, and check your ATS resume score anytime.</p>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: ATS ANALYZER -->
-      <section id="tab-analyzer" class="tab-panel">
-        <div class="panel-header">
-          <div>
-            <h2>ATS Resume Analyzer</h2>
-            <p class="muted">Actionable breakdown for <strong id="analysisSourceLabel">your CV</strong></p>
-          </div>
-          <div class="panel-header-actions">
-            <button id="printReportBtn" class="btn btn-ghost btn-sm">Print / Save PDF</button>
-            <button id="goPortfolioBtn" class="btn btn-primary btn-sm">Open Portfolio Builder &rarr;</button>
-          </div>
-        </div>
-
-        <div class="ats-top-grid">
-          <div class="card score-card">
-            <div class="score-ring-wrap">
-              <svg class="score-ring" viewBox="0 0 120 120" width="136" height="136">
-                <circle class="ring-track" cx="60" cy="60" r="52" />
-                <circle id="scoreRingArc" class="ring-arc" cx="60" cy="60" r="52" />
-              </svg>
-              <div class="score-center">
-                <span id="atsScoreValue" class="score-num">0</span>
-                <span class="score-outof">/100</span>
-              </div>
-            </div>
-            <div id="atsGradeBadge" class="grade-badge">—</div>
-            <div class="score-meta">
-              <span id="wordCountStat">0 words</span> &middot; <span id="metricsCountStat">0 metrics</span>
-            </div>
-          </div>
-
-          <div class="card breakdown-card">
-            <h3>Category Breakdown</h3>
-            <div id="breakdownList" class="breakdown-list"></div>
-          </div>
-        </div>
-
-        <!-- Job Description Matcher -->
-        <div class="card jd-card">
-          <div class="jd-head">
-            <div>
-              <h3>Job Description Keyword Matcher</h3>
-              <p class="muted">Paste any job description to see exactly which keywords your CV matches or misses.</p>
-            </div>
-            <button id="matchJdBtn" class="btn btn-primary btn-sm">Check Match</button>
-          </div>
-          <textarea id="jdInput" class="textarea" rows="4" placeholder="Paste job description here (e.g. Python, SQL, REST APIs, React, Machine Learning...)"></textarea>
-          <div id="jdResults" class="jd-results hidden"></div>
-        </div>
-
-        <div class="ats-two-col">
-          <div class="card">
-            <h3>Checklist</h3>
-            <div class="check-group-label">Contact Details</div>
-            <div id="contactChecks" class="check-list"></div>
-            <div class="check-group-label">Resume Sections</div>
-            <div id="sectionChecks" class="check-list"></div>
-          </div>
-
-          <div class="card">
-            <h3>Improvement Tips</h3>
-            <div id="tipsList" class="tips-list"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 3: PORTFOLIO BUILDER & LIVE PREVIEW -->
+      <!-- TAB 2: PORTFOLIO STUDIO (PRIMARY VIEW AFTER UPLOAD!) -->
       <section id="tab-portfolio" class="tab-panel">
         <div class="panel-header">
           <div>
-            <h2>Portfolio Builder</h2>
-            <p class="muted">Edit any detail on the left — your live portfolio updates instantly on the right.</p>
+            <h2>Portfolio Design Studio</h2>
+            <p class="muted">Add your photo, pick a layout &amp; colors, preview it live — share only when you&apos;re happy with it.</p>
           </div>
           <div class="panel-header-actions">
-            <button id="goShareBtn" class="btn btn-primary btn-sm">Get Share Link &rarr;</button>
+            <button id="openFullModalBtn" class="btn btn-secondary btn-sm">Full-Screen Preview</button>
+            <button id="goShareBtn" class="btn btn-primary btn-sm">Looks Good &rarr; Share Link</button>
           </div>
         </div>
 
-        <div class="theme-picker-bar">
-          <span class="theme-picker-label">Portfolio Theme:</span>
-          <div class="theme-chips" id="portfolioThemeChips">
-            <button class="theme-chip active" data-pf-theme="obsidian">Obsidian Dark</button>
-            <button class="theme-chip" data-pf-theme="editorial">Minimal Light</button>
-            <button class="theme-chip" data-pf-theme="emerald">Terminal Emerald</button>
-            <button class="theme-chip" data-pf-theme="amber">Warm Graphite</button>
+        <!-- Visual Design Controls Bar -->
+        <div class="design-studio-bar card">
+          <div class="design-block">
+            <div class="design-label">1. Choose Layout</div>
+            <div class="layout-cards" id="layoutCards">
+              <button type="button" class="layout-card active" data-layout="split">
+                <div class="mini-wf wf-split">
+                  <div class="wf-lines"><span></span><span></span><span></span></div>
+                  <div class="wf-avatar"></div>
+                </div>
+                <span class="layout-card-name">Modern Split</span>
+              </button>
+              <button type="button" class="layout-card" data-layout="sidebar">
+                <div class="mini-wf wf-sidebar">
+                  <div class="wf-side"><i></i><span></span></div>
+                  <div class="wf-main"><span></span><span></span><span></span></div>
+                </div>
+                <span class="layout-card-name">Sidebar Studio</span>
+              </button>
+              <button type="button" class="layout-card" data-layout="centered">
+                <div class="mini-wf wf-centered">
+                  <div class="wf-avatar-sm"></div>
+                  <div class="wf-lines-c"><span></span><span></span></div>
+                </div>
+                <span class="layout-card-name">Centered</span>
+              </button>
+              <button type="button" class="layout-card" data-layout="bento">
+                <div class="mini-wf wf-bento">
+                  <div class="wf-box-wide"></div>
+                  <div class="wf-box-sq"></div>
+                </div>
+                <span class="layout-card-name">Developer Grid</span>
+              </button>
+            </div>
           </div>
-          <div class="preview-toggle">
-            <button class="preview-btn active" data-preview="desktop">Desktop</button>
-            <button class="preview-btn" data-preview="mobile">Mobile</button>
+
+          <div class="design-block-row">
+            <div class="design-sub">
+              <div class="design-label">2. Color Theme</div>
+              <div class="swatch-row" id="portfolioThemeChips">
+                <button type="button" class="swatch-btn active" data-pf-theme="obsidian" title="Obsidian Blue"><span style="background:linear-gradient(135deg,#3b82f6,#06b6d4)"></span>Blue</button>
+                <button type="button" class="swatch-btn" data-pf-theme="violet" title="Violet Nebula"><span style="background:linear-gradient(135deg,#8b5cf6,#ec4899)"></span>Violet</button>
+                <button type="button" class="swatch-btn" data-pf-theme="emerald" title="Emerald Cyber"><span style="background:linear-gradient(135deg,#10b981,#34d399)"></span>Emerald</button>
+                <button type="button" class="swatch-btn" data-pf-theme="amber" title="Warm Amber"><span style="background:linear-gradient(135deg,#f59e0b,#fb923c)"></span>Amber</button>
+                <button type="button" class="swatch-btn" data-pf-theme="rose" title="Crimson Slate"><span style="background:linear-gradient(135deg,#f43f5e,#fb7185)"></span>Rose</button>
+                <button type="button" class="swatch-btn" data-pf-theme="light" title="Minimal Light"><span style="background:linear-gradient(135deg,#e2e8f0,#2563eb)"></span>Light</button>
+              </div>
+            </div>
+
+            <div class="design-sub">
+              <div class="design-label">3. Font Style</div>
+              <div class="font-row" id="fontChips">
+                <button type="button" class="font-btn active" data-font="sans">Sans</button>
+                <button type="button" class="font-btn font-serif-preview" data-font="serif">Serif</button>
+                <button type="button" class="font-btn font-mono-preview" data-font="mono">Mono</button>
+              </div>
+            </div>
           </div>
         </div>
 
         <div class="builder-grid">
           <!-- Editor Sidebar -->
           <div class="editor-col card">
+            <!-- Profile Photo Uploader -->
             <div class="editor-section">
-              <h3>Profile</h3>
+              <h3>Profile Photo</h3>
+              <div class="photo-uploader">
+                <div id="editorPhotoPreview" class="editor-photo-thumb">FC</div>
+                <div class="photo-controls">
+                  <input type="file" id="photoFileInput" accept="image/*" hidden />
+                  <div class="photo-btn-row">
+                    <button type="button" id="uploadPhotoBtn" class="btn btn-primary btn-xs">Upload Photo</button>
+                    <button type="button" id="removePhotoBtn" class="btn btn-ghost btn-xs hidden">Remove</button>
+                  </div>
+                  <div class="shape-row">
+                    <span class="muted tiny-label">Shape:</span>
+                    <button type="button" class="shape-btn" data-shape="circle">Circle</button>
+                    <button type="button" class="shape-btn active" data-shape="rounded">Rounded</button>
+                    <button type="button" class="shape-btn" data-shape="square">Square</button>
+                  </div>
+                  <div id="photoSizeNote" class="muted tiny-label">Auto-resized for crisp look &amp; fast sharing</div>
+                </div>
+              </div>
+              <label class="field" style="margin-top:10px;margin-bottom:0;">
+                <span>Or paste an Image URL (keeps link tiny)</span>
+                <input type="url" id="edPhotoUrl" class="input" placeholder="https://avatars.githubusercontent.com/..." />
+              </label>
+            </div>
+
+            <div class="editor-section">
+              <h3>Profile Details</h3>
               <div class="field-grid">
                 <label class="field">
                   <span>Full Name</span>
@@ -295,11 +301,78 @@
             <div class="preview-frame-bar">
               <div class="window-dots"><span></span><span></span><span></span></div>
               <div class="preview-url-bar" id="previewUrlBar">your-portfolio.link</div>
-              <button id="openFullPreviewBtn" class="btn btn-ghost btn-xs">Open Full</button>
+              <div class="preview-toggle">
+                <button class="preview-btn active" data-preview="desktop">Desktop</button>
+                <button class="preview-btn" data-preview="mobile">Mobile</button>
+              </div>
+              <button id="openFullPreviewBtn" class="btn btn-ghost btn-xs">Expand</button>
             </div>
             <div id="previewWrapper" class="preview-wrapper desktop">
               <div id="portfolioPreview" class="portfolio-preview-scope"></div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ATS ANALYZER -->
+      <section id="tab-analyzer" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>ATS Resume Analyzer</h2>
+            <p class="muted">Actionable breakdown for <strong id="analysisSourceLabel">your CV</strong></p>
+          </div>
+          <div class="panel-header-actions">
+            <button id="printReportBtn" class="btn btn-ghost btn-sm">Print / Save PDF</button>
+            <button id="goPortfolioBtn" class="btn btn-primary btn-sm">&larr; Back to Portfolio</button>
+          </div>
+        </div>
+
+        <div class="ats-top-grid">
+          <div class="card score-card">
+            <div class="score-ring-wrap">
+              <svg class="score-ring" viewBox="0 0 120 120" width="136" height="136">
+                <circle class="ring-track" cx="60" cy="60" r="52" />
+                <circle id="scoreRingArc" class="ring-arc" cx="60" cy="60" r="52" />
+              </svg>
+              <div class="score-center">
+                <span id="atsScoreValue" class="score-num">0</span>
+                <span class="score-outof">/100</span>
+              </div>
+            </div>
+            <div id="atsGradeBadge" class="grade-badge">—</div>
+            <div class="score-meta"><span id="wordCountStat">0 words</span> &middot; <span id="metricsCountStat">0 metrics</span></div>
+          </div>
+
+          <div class="card breakdown-card">
+            <h3>Category Breakdown</h3>
+            <div id="breakdownList" class="breakdown-list"></div>
+          </div>
+        </div>
+
+        <div class="card jd-card">
+          <div class="jd-head">
+            <div>
+              <h3>Job Description Keyword Matcher</h3>
+              <p class="muted">Paste any job description to see exactly which keywords your CV matches or misses.</p>
+            </div>
+            <button id="matchJdBtn" class="btn btn-primary btn-sm">Check Match</button>
+          </div>
+          <textarea id="jdInput" class="textarea" rows="4" placeholder="Paste job description here (e.g. Python, SQL, REST APIs, React, Machine Learning...)"></textarea>
+          <div id="jdResults" class="jd-results hidden"></div>
+        </div>
+
+        <div class="ats-two-col">
+          <div class="card">
+            <h3>Checklist</h3>
+            <div class="check-group-label">Contact Details</div>
+            <div id="contactChecks" class="check-list"></div>
+            <div class="check-group-label">Resume Sections</div>
+            <div id="sectionChecks" class="check-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>Improvement Tips</h3>
+            <div id="tipsList" class="tips-list"></div>
           </div>
         </div>
       </section>
@@ -309,7 +382,10 @@
         <div class="panel-header">
           <div>
             <h2>Share &amp; Export Your Portfolio</h2>
-            <p class="muted">Zero login, zero database — send your live portfolio link directly to recruiters or friends.</p>
+            <p class="muted">Happy with how your portfolio looks? Copy your link or download the standalone website file.</p>
+          </div>
+          <div class="panel-header-actions">
+            <button id="sharePreviewFirstBtn" class="btn btn-secondary btn-sm">Preview Full Screen</button>
           </div>
         </div>
 
@@ -317,7 +393,7 @@
           <div class="card share-card-main">
             <div class="share-badge">Instant Public Portfolio Link</div>
             <h3>Share your live link anywhere</h3>
-            <p class="muted">Anyone who opens this link sees <strong>only your clean full-screen portfolio website</strong> — no editor or upload screen.</p>
+            <p class="muted">Anyone who opens this link sees <strong>only your clean full-screen portfolio website</strong> with your photo, layout, and colors — no editor or upload screen.</p>
 
             <div class="link-box">
               <input type="text" id="shareLinkInput" class="input link-input" readonly />
@@ -327,9 +403,10 @@
               <span id="shareLinkSize">Link size: —</span>
               <span id="shareCompressionTag" class="meta-pill">gzip compressed</span>
             </div>
+            <div id="photoLinkWarning" class="photo-link-note hidden"></div>
 
             <div class="share-btns-row">
-              <button id="openShareTabBtn" class="btn btn-secondary">Open Live Portfolio</button>
+              <button id="openShareTabBtn" class="btn btn-secondary">Open in New Tab</button>
               <a id="whatsappShareBtn" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
               <a id="linkedinShareBtn" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">Share on LinkedIn</a>
             </div>
@@ -337,13 +414,13 @@
 
           <div class="card export-card">
             <h3>Download &amp; Host Free</h3>
-            <p class="muted">Want a short custom link like <code>yourname.vercel.app</code> or <code>yourname.github.io</code>? Download this single self-contained HTML file.</p>
+            <p class="muted">Want a super short custom link like <code>yourname.vercel.app</code> or <code>yourname.github.io</code> (with full-quality photo)? Download this single HTML file.</p>
             <div class="export-actions">
               <button id="downloadHtmlBtn" class="btn btn-primary btn-block">Download Standalone .html</button>
               <button id="downloadJsonBtn" class="btn btn-ghost btn-block">Download Portfolio JSON</button>
               <button id="reanalyzeBtn" class="btn btn-ghost btn-block">Re-run ATS Check on Edits</button>
             </div>
-            <p class="muted tiny-note">Tip: Rename the downloaded file to <code>index.html</code> and upload it to GitHub Pages or Netlify Drop for a free short link in 1 minute.</p>
+            <p class="muted tiny-note">Tip: Rename the downloaded file to <code>index.html</code> and drop it on Netlify Drop or GitHub Pages for a clean permanent URL.</p>
           </div>
         </div>
       </section>
@@ -352,12 +429,28 @@
     <footer class="site-footer">
       <div class="footer-inner">
         <span><strong>FolioCraft</strong> &mdash; Free CV to Portfolio &amp; ATS Analyzer</span>
-        <span class="muted">No account needed &middot; Your data stays in your browser</span>
+        <span class="muted">No account needed &middot; Your data &amp; photo stay in your browser</span>
       </div>
     </footer>
   </div>
 
-  <!-- Dedicated Full-Screen Public Portfolio Viewer (shown only when URL has #p=...) -->
+  <!-- Full-Screen Preview Modal (inspect exact final portfolio BEFORE sharing!) -->
+  <div id="fullPreviewModal" class="full-preview-modal hidden" role="dialog" aria-modal="true" aria-label="Full-screen portfolio preview">
+    <div class="modal-topbar">
+      <div class="modal-left">
+        <span class="modal-title">Full-Screen Preview — Exactly what visitors will see</span>
+      </div>
+      <div class="modal-actions">
+        <button id="closeModalBtn" class="btn btn-ghost btn-sm">&larr; Back to Edit</button>
+        <button id="modalShareBtn" class="btn btn-primary btn-sm">Looks Great &rarr; Share Link</button>
+      </div>
+    </div>
+    <div class="modal-scroll">
+      <div id="modalPortfolioMount" class="portfolio-preview-scope"></div>
+    </div>
+  </div>
+
+  <!-- Dedicated Full-Screen Public Portfolio Viewer (shown ONLY when URL has #p=...) -->
   <div id="publicPortfolioView" class="hidden">
     <div id="publicPortfolioMount" class="portfolio-preview-scope"></div>
     <div class="public-floating-bar">
