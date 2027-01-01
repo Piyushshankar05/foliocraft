@@ -20,6 +20,22 @@
       "dest": "/api/index.py"
     },
     {
+      "src": "/about",
+      "dest": "/static/about.html"
+    },
+    {
+      "src": "/contact",
+      "dest": "/static/contact.html"
+    },
+    {
+      "src": "/privacy",
+      "dest": "/static/privacy.html"
+    },
+    {
+      "src": "/terms",
+      "dest": "/static/terms.html"
+    },
+    {
       "src": "/static/(.*)",
       "dest": "/static/$1"
     },
