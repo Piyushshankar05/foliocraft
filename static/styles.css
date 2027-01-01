@@ -1691,6 +1691,9 @@ html[data-theme="light"] .h3d-image {
 .inbox-item { padding: 12px 14px; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-left: 3px solid var(--accent); }
 .inbox-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 5px; font-size: 0.86rem; }
 .inbox-msg { margin: 0; font-size: 0.88rem; color: var(--text); white-space: pre-wrap; }
+.footer-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.footer-links a { color: var(--muted); text-decoration: none; font-size: 0.84rem; font-weight: 500; transition: color 0.15s ease; }
+.footer-links a:hover { color: var(--text); text-decoration: underline; }
 @media (max-width: 768px) {
   .qr-box { flex-direction: column; text-align: center; }
   .slug-status-row { flex-direction: column; align-items: stretch; }
