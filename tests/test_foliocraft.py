@@ -143,3 +143,77 @@ def test_short_link_publish_and_public_view(tmp_path: Path, monkeypatch) -> None
     # Invalid/missing slugs handled safely
     assert client.get("/api/portfolio/..bad").status_code in (400, 404)
     assert client.get("/p/does-not-exist-123").status_code == 404
+
+
+def test_custom_slug_pin_views_messages_and_og(tmp_path: Path, monkeypatch) -> None:
+    import src.storage as storage_mod
+
+    monkeypatch.delenv("BLOB_READ_WRITE_TOKEN", raising=False)
+    monkeypatch.setattr(storage_mod, "LOCAL_STORE_DIR", tmp_path)
+
+    client = TestClient(app)
+    sample = client.get("/api/sample").json()["portfolio"]
+
+    # Check slug availability
+    chk1 = client.get("/api/check-slug?slug=piyush-dev")
+    assert chk1.status_code == 200
+    assert chk1.json()["available"] is True
+
+    # Publish with custom slug + Edit PIN
+    pub = client.post(
+        "/api/publish",
+        json={"portfolio": sample, "custom_slug": "piyush-dev", "edit_pin": "2468"},
+    )
+    assert pub.status_code == 200
+    assert pub.json()["id"] == "piyush-dev"
+    assert pub.json()["has_pin"] is True
+
+    # Duplicate custom slug rejected
+    dup = client.post("/api/publish", json={"portfolio": sample, "custom_slug": "piyush-dev"})
+    assert dup.status_code == 409
+
+    # Wrong PIN cannot update same link
+    bad_upd = client.post(
+        "/api/publish",
+        json={"portfolio": sample, "update_slug": "piyush-dev", "edit_pin": "9999"},
+    )
+    assert bad_upd.status_code == 403
+
+    # Correct PIN updates same link cleanly
+    sample["role"] = "Senior AI Engineer"
+    good_upd = client.post(
+        "/api/publish",
+        json={"portfolio": sample, "update_slug": "piyush-dev", "edit_pin": "2468"},
+    )
+    assert good_upd.status_code == 200
+    assert good_upd.json()["updated"] is True
+    assert client.get("/api/portfolio/piyush-dev").json()["role"] == "Senior AI Engineer"
+
+    # View counter increments & persists
+    assert client.get("/api/views/piyush-dev").json()["views"] == 0
+    assert client.post("/api/view/piyush-dev").json()["views"] == 1
+    assert client.post("/api/view/piyush-dev").json()["views"] == 2
+    assert client.get("/api/views/piyush-dev").json()["views"] == 2
+
+    # Visitor message + PIN-gated inbox
+    msg = client.post(
+        "/api/contact/piyush-dev",
+        json={"name": "Recruiter", "email": "hr@company.com", "message": "Interested in your profile!"},
+    )
+    assert msg.status_code == 200 and msg.json()["ok"] is True
+    assert client.post("/api/messages/piyush-dev", json={"edit_pin": "0000"}).status_code == 403
+    inbox = client.post("/api/messages/piyush-dev", json={"edit_pin": "2468"})
+    assert inbox.status_code == 200
+    assert len(inbox.json()["messages"]) == 1
+    assert inbox.json()["messages"][0]["email"] == "hr@company.com"
+
+    # Dynamic OG SVG card + Smart bullet rewriter
+    og = client.get("/api/og/piyush-dev.svg")
+    assert og.status_code == 200 and "image/svg+xml" in og.headers["content-type"]
+    assert "Aarav Verma" in og.text
+
+    weak_cv = "Rahul\n- Responsible for managing daily backend deployments."
+    weak_parsed = parse_resume(weak_cv)
+    weak_analysis = analyze_resume(weak_cv, weak_parsed)
+    assert len(weak_analysis["rewrite_suggestions"]) >= 1
+    assert weak_analysis["rewrite_suggestions"][0]["suggested"].startswith("Led ")
