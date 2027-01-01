@@ -217,3 +217,17 @@ def test_custom_slug_pin_views_messages_and_og(tmp_path: Path, monkeypatch) -> N
     weak_analysis = analyze_resume(weak_cv, weak_parsed)
     assert len(weak_analysis["rewrite_suggestions"]) >= 1
     assert weak_analysis["rewrite_suggestions"][0]["suggested"].startswith("Led ")
+
+
+def test_trust_and_legal_pages_served() -> None:
+    client = TestClient(app)
+    for route, heading in [
+        ("/about", "About FolioCraft"),
+        ("/contact", "Direct Channels"),
+        ("/privacy", "Privacy Policy"),
+        ("/terms", "Terms of Service"),
+    ]:
+        resp = client.get(route)
+        assert resp.status_code == 200, f"{route} returned {resp.status_code}"
+        assert heading in resp.text
+
