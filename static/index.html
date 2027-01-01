@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:wght@700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
   <style id="dynamicPortfolioStyle"></style>
   <style id="modalPortfolioStyle"></style>
@@ -51,7 +51,7 @@
       <!-- TAB 1: UPLOAD / HOME -->
       <section id="tab-upload" class="tab-panel active">
         <div class="hero">
-          <span class="pill-badge">4 Layouts &middot; 6 Themes &middot; Photo Upload &middot; 100% Free</span>
+          <span class="pill-badge">288 Design Templates &middot; Drag &amp; Drop Editor &middot; Photo Upload</span>
           <h1>Build a proper <span class="gradient-text">portfolio website</span> from your CV</h1>
           <p class="hero-sub">
             Upload your PDF or DOCX, add your photo, customize the layout &amp; colors, preview it full-screen, and share your live link when you love it.
@@ -95,13 +95,13 @@
         <div class="feature-grid">
           <div class="feature-card">
             <div class="feature-num">01</div>
-            <h3>Your Photo &amp; 4 Layouts</h3>
-            <p>Upload your own profile photo (auto-compressed) and switch between Split, Sidebar, Centered &amp; Bento Grid designs.</p>
+            <h3>288 Ready Templates</h3>
+            <p>Browse 288 unique designs across 6 layouts, 12 palettes &amp; 4 fonts — plus custom accent colors &amp; card styles.</p>
           </div>
           <div class="feature-card">
             <div class="feature-num">02</div>
-            <h3>Preview Before Sharing</h3>
-            <p>Inspect Desktop, Mobile, and Full-Screen visitor views first — tweak colors, fonts, or text until it feels perfect.</p>
+            <h3>Drag &amp; Drop + Direct Edit</h3>
+            <p>Drag sections directly inside your live portfolio, rename titles inline, upload your photo &amp; hide/show any block.</p>
           </div>
           <div class="feature-card">
             <div class="feature-num">03</div>
@@ -126,58 +126,90 @@
 
         <!-- Visual Design Controls Bar -->
         <div class="design-studio-bar card">
+          <div class="studio-top-actions">
+            <div>
+              <div class="design-label" style="margin-bottom:2px;">Template Library &amp; Visual Builder</div>
+              <div class="muted small">Current template: <strong id="currentTemplateLabel">Nova Split</strong></div>
+            </div>
+            <div class="studio-btn-group">
+              <button type="button" id="openGalleryBtn" class="btn btn-primary btn-sm">Browse 288 Templates</button>
+              <button type="button" id="randomDesignBtn" class="btn btn-secondary btn-sm">Surprise Me</button>
+              <button type="button" id="toggleEditModeBtn" class="btn btn-ghost btn-sm active-pill">Drag &amp; Edit: ON</button>
+            </div>
+          </div>
+
           <div class="design-block">
-            <div class="design-label">1. Choose Layout</div>
-            <div class="layout-cards" id="layoutCards">
-              <button type="button" class="layout-card active" data-layout="split">
-                <div class="mini-wf wf-split">
-                  <div class="wf-lines"><span></span><span></span><span></span></div>
-                  <div class="wf-avatar"></div>
-                </div>
-                <span class="layout-card-name">Modern Split</span>
-              </button>
-              <button type="button" class="layout-card" data-layout="sidebar">
-                <div class="mini-wf wf-sidebar">
-                  <div class="wf-side"><i></i><span></span></div>
-                  <div class="wf-main"><span></span><span></span><span></span></div>
-                </div>
-                <span class="layout-card-name">Sidebar Studio</span>
-              </button>
-              <button type="button" class="layout-card" data-layout="centered">
-                <div class="mini-wf wf-centered">
-                  <div class="wf-avatar-sm"></div>
-                  <div class="wf-lines-c"><span></span><span></span></div>
-                </div>
-                <span class="layout-card-name">Centered</span>
-              </button>
-              <button type="button" class="layout-card" data-layout="bento">
-                <div class="mini-wf wf-bento">
-                  <div class="wf-box-wide"></div>
-                  <div class="wf-box-sq"></div>
-                </div>
-                <span class="layout-card-name">Developer Grid</span>
-              </button>
+            <div class="design-label">Quick Layout</div>
+            <div class="layout-cards layout-cards-6" id="layoutCards">
+              <button type="button" class="layout-card active" data-layout="split"><div class="mini-wf wf-split"><div class="wf-lines"><span></span><span></span><span></span></div><div class="wf-avatar"></div></div><span class="layout-card-name">Split</span></button>
+              <button type="button" class="layout-card" data-layout="sidebar"><div class="mini-wf wf-sidebar"><div class="wf-side"><i></i><span></span></div><div class="wf-main"><span></span><span></span><span></span></div></div><span class="layout-card-name">Sidebar</span></button>
+              <button type="button" class="layout-card" data-layout="centered"><div class="mini-wf wf-centered"><div class="wf-avatar-sm"></div><div class="wf-lines-c"><span></span><span></span></div></div><span class="layout-card-name">Centered</span></button>
+              <button type="button" class="layout-card" data-layout="bento"><div class="mini-wf wf-bento"><div class="wf-box-wide"></div><div class="wf-box-sq"></div></div><span class="layout-card-name">Grid</span></button>
+              <button type="button" class="layout-card" data-layout="magazine"><div class="mini-wf wf-mag"><div class="wf-mag-top"></div><div class="wf-mag-bot"><span></span><span></span></div></div><span class="layout-card-name">Editorial</span></button>
+              <button type="button" class="layout-card" data-layout="compact"><div class="mini-wf wf-exec"><div class="wf-exec-box"></div></div><span class="layout-card-name">Executive</span></button>
+            </div>
+          </div>
+
+          <div class="tweaks-grid">
+            <div class="design-sub">
+              <div class="design-label">Card Style</div>
+              <div class="chip-row" id="cardStyleChips">
+                <button type="button" class="mini-chip active" data-card-style="elevated">Elevated</button>
+                <button type="button" class="mini-chip" data-card-style="glass">Glass</button>
+                <button type="button" class="mini-chip" data-card-style="outline">Outline</button>
+                <button type="button" class="mini-chip" data-card-style="sharp">Sharp</button>
+              </div>
+            </div>
+            <div class="design-sub">
+              <div class="design-label">Background</div>
+              <div class="chip-row" id="bgPatternChips">
+                <button type="button" class="mini-chip active" data-bg-pattern="glow">Glow</button>
+                <button type="button" class="mini-chip" data-bg-pattern="grid">Grid</button>
+                <button type="button" class="mini-chip" data-bg-pattern="dots">Dots</button>
+                <button type="button" class="mini-chip" data-bg-pattern="clean">Clean</button>
+              </div>
+            </div>
+            <div class="design-sub">
+              <div class="design-label">Spacing</div>
+              <div class="chip-row" id="spacingChips">
+                <button type="button" class="mini-chip" data-spacing="compact">Compact</button>
+                <button type="button" class="mini-chip active" data-spacing="balanced">Balanced</button>
+                <button type="button" class="mini-chip" data-spacing="spacious">Spacious</button>
+              </div>
+            </div>
+            <div class="design-sub">
+              <div class="design-label">Custom Accent Color</div>
+              <div class="accent-picker-row">
+                <input type="color" id="customAccentInput" class="color-picker" value="#3b82f6" title="Pick any accent color" />
+                <button type="button" id="resetAccentBtn" class="mini-chip">Reset</button>
+              </div>
             </div>
           </div>
 
           <div class="design-block-row">
             <div class="design-sub">
-              <div class="design-label">2. Color Theme</div>
+              <div class="design-label">Color Theme (12)</div>
               <div class="swatch-row" id="portfolioThemeChips">
-                <button type="button" class="swatch-btn active" data-pf-theme="obsidian" title="Obsidian Blue"><span style="background:linear-gradient(135deg,#3b82f6,#06b6d4)"></span>Blue</button>
-                <button type="button" class="swatch-btn" data-pf-theme="violet" title="Violet Nebula"><span style="background:linear-gradient(135deg,#8b5cf6,#ec4899)"></span>Violet</button>
-                <button type="button" class="swatch-btn" data-pf-theme="emerald" title="Emerald Cyber"><span style="background:linear-gradient(135deg,#10b981,#34d399)"></span>Emerald</button>
-                <button type="button" class="swatch-btn" data-pf-theme="amber" title="Warm Amber"><span style="background:linear-gradient(135deg,#f59e0b,#fb923c)"></span>Amber</button>
-                <button type="button" class="swatch-btn" data-pf-theme="rose" title="Crimson Slate"><span style="background:linear-gradient(135deg,#f43f5e,#fb7185)"></span>Rose</button>
-                <button type="button" class="swatch-btn" data-pf-theme="light" title="Minimal Light"><span style="background:linear-gradient(135deg,#e2e8f0,#2563eb)"></span>Light</button>
+                <button type="button" class="swatch-btn active" data-pf-theme="obsidian"><span style="background:linear-gradient(135deg,#3b82f6,#06b6d4)"></span>Blue</button>
+                <button type="button" class="swatch-btn" data-pf-theme="violet"><span style="background:linear-gradient(135deg,#8b5cf6,#ec4899)"></span>Violet</button>
+                <button type="button" class="swatch-btn" data-pf-theme="emerald"><span style="background:linear-gradient(135deg,#10b981,#34d399)"></span>Emerald</button>
+                <button type="button" class="swatch-btn" data-pf-theme="amber"><span style="background:linear-gradient(135deg,#f59e0b,#fb923c)"></span>Amber</button>
+                <button type="button" class="swatch-btn" data-pf-theme="rose"><span style="background:linear-gradient(135deg,#f43f5e,#fb7185)"></span>Rose</button>
+                <button type="button" class="swatch-btn" data-pf-theme="cyan"><span style="background:linear-gradient(135deg,#06b6d4,#38bdf8)"></span>Cyan</button>
+                <button type="button" class="swatch-btn" data-pf-theme="indigo"><span style="background:linear-gradient(135deg,#6366f1,#a855f7)"></span>Indigo</button>
+                <button type="button" class="swatch-btn" data-pf-theme="slate"><span style="background:linear-gradient(135deg,#e2e8f0,#60a5fa)"></span>Charcoal</button>
+                <button type="button" class="swatch-btn" data-pf-theme="forest"><span style="background:linear-gradient(135deg,#22c55e,#a3e635)"></span>Forest</button>
+                <button type="button" class="swatch-btn" data-pf-theme="sunset"><span style="background:linear-gradient(135deg,#fb7185,#f97316)"></span>Sunset</button>
+                <button type="button" class="swatch-btn" data-pf-theme="light"><span style="background:linear-gradient(135deg,#e2e8f0,#2563eb)"></span>Light</button>
+                <button type="button" class="swatch-btn" data-pf-theme="paper"><span style="background:linear-gradient(135deg,#f1ece1,#b45309)"></span>Cream</button>
               </div>
             </div>
-
             <div class="design-sub">
-              <div class="design-label">3. Font Style</div>
+              <div class="design-label">Font</div>
               <div class="font-row" id="fontChips">
                 <button type="button" class="font-btn active" data-font="sans">Sans</button>
                 <button type="button" class="font-btn font-serif-preview" data-font="serif">Serif</button>
+                <button type="button" class="font-btn font-display-preview" data-font="display">Grotesk</button>
                 <button type="button" class="font-btn font-mono-preview" data-font="mono">Mono</button>
               </div>
             </div>
@@ -187,6 +219,15 @@
         <div class="builder-grid">
           <!-- Editor Sidebar -->
           <div class="editor-col card">
+            <!-- Drag & Drop Section Order Manager -->
+            <div class="editor-section">
+              <div class="ed-sec-head">
+                <h3>Reorder / Hide Sections</h3>
+                <span class="muted tiny-label">Drag ⋮⋮</span>
+              </div>
+              <div id="sectionOrderList" class="section-order-list"></div>
+            </div>
+
             <!-- Profile Photo Uploader -->
             <div class="editor-section">
               <h3>Profile Photo</h3>
@@ -432,6 +473,37 @@
         <span class="muted">No account needed &middot; Your data &amp; photo stay in your browser</span>
       </div>
     </footer>
+  </div>
+
+  <!-- 288 Templates Gallery Modal -->
+  <div id="templateGalleryModal" class="gallery-modal hidden" role="dialog" aria-modal="true" aria-label="Browse 288 design templates">
+    <div class="gallery-topbar">
+      <div>
+        <h3 style="margin:0;font-size:1.15rem;">Design Templates Library (<span id="galleryCount">288</span>)</h3>
+        <span class="muted tiny-label">Click any design to apply it instantly to your portfolio</span>
+      </div>
+      <div class="gallery-controls">
+        <input type="search" id="gallerySearch" class="input input-sm" placeholder="Search (violet, serif, grid...)" />
+        <select id="galleryToneFilter" class="input input-sm" aria-label="Filter tone">
+          <option value="all">All Tones</option>
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+        <button type="button" id="closeGalleryBtn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+    </div>
+    <div class="gallery-filter-bar" id="galleryLayoutFilters">
+      <button type="button" class="mini-chip active" data-g-layout="all">All (288)</button>
+      <button type="button" class="mini-chip" data-g-layout="split">Modern Split (48)</button>
+      <button type="button" class="mini-chip" data-g-layout="sidebar">Sidebar (48)</button>
+      <button type="button" class="mini-chip" data-g-layout="centered">Centered (48)</button>
+      <button type="button" class="mini-chip" data-g-layout="bento">Developer Grid (48)</button>
+      <button type="button" class="mini-chip" data-g-layout="magazine">Editorial (48)</button>
+      <button type="button" class="mini-chip" data-g-layout="compact">Executive (48)</button>
+    </div>
+    <div class="gallery-grid-wrap">
+      <div id="templateGalleryGrid" class="gallery-grid"></div>
+    </div>
   </div>
 
   <!-- Full-Screen Preview Modal (inspect exact final portfolio BEFORE sharing!) -->
