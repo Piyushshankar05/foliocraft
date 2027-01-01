@@ -467,6 +467,9 @@
   async function checkPublicRoute() {
     const h = window.location.hash || "";
     if (!h.startsWith(SHARE_PREFIX)) {
+      if (h.startsWith("#pf-") && !$("publicPortfolioView").classList.contains("hidden")) {
+        return true;
+      }
       $("appChrome").classList.remove("hidden");
       $("publicPortfolioView").classList.add("hidden");
       return false;
@@ -850,6 +853,19 @@
       if (e.key === "Escape") {
         if (!$("templateGalleryModal").classList.contains("hidden")) closeGallery();
         else if (!$("fullPreviewModal").classList.contains("hidden")) closeFullPreviewModal();
+      }
+    });
+    // Keep shared #p=... hash intact & smoothly scroll inside portfolio previews/public view
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest('a[href^="#pf-"]');
+      if (!link) return;
+      const mount = link.closest("#publicPortfolioMount, #modalPortfolioMount, #portfolioPreview");
+      if (!mount) return;
+      const targetId = link.getAttribute("href").slice(1);
+      const target = targetId ? mount.querySelector('[id="' + targetId.replace(/"/g, "") + '"]') : null;
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
     window.addEventListener("hashchange", checkPublicRoute);
