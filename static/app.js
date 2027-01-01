@@ -21,6 +21,8 @@
     analysis: null,
     selectedFile: null,
     shareUrl: "",
+    publishedFingerprint: "",
+    publishingPromise: null,
     activeTab: "upload",
     editMode: true,
     galleryLayout: "all",
@@ -435,13 +437,14 @@
     return { token: "raw." + bytesToBase64Url(raw), mode: "base64 encoded" };
   }
   async function decodePortfolioHash(token) {
-    if (token.startsWith("gz.")) {
+    const clean = String(token || "").trim().replace(/[.,;:!?)\]}]+$/g, "");
+    if (clean.startsWith("gz.")) {
       if (typeof DecompressionStream === "undefined") throw new Error("Browser cannot decode compressed links.");
       const ds = new DecompressionStream("gzip"), w = ds.writable.getWriter();
-      w.write(base64UrlToBytes(token.slice(3))); w.close();
+      w.write(base64UrlToBytes(clean.slice(3))); w.close();
       return JSON.parse(await new Response(ds.readable).text());
     }
-    return JSON.parse(new TextDecoder().decode(base64UrlToBytes(token.startsWith("raw.") ? token.slice(4) : token)));
+    return JSON.parse(new TextDecoder().decode(base64UrlToBytes(clean.startsWith("raw.") ? clean.slice(4) : clean)));
   }
 
   /* ---------- Draft Persistence ---------- */
@@ -606,22 +609,64 @@
   }
 
   /* ---------- Share & Export ---------- */
-  async function updateShareLink() {
-    if (!state.portfolio) return;
-    const { token, mode } = await encodePortfolioHash(state.portfolio);
-    const url = `${window.location.origin}${window.location.pathname}${SHARE_PREFIX}${token}`;
+  function setShareUi(url, tagText, sizeText, warningText) {
     state.shareUrl = url;
     $("shareLinkInput").value = url;
-    $("shareLinkSize").textContent = `Link size: ${(url.length / 1024).toFixed(2)} KB (${url.length} chars)`;
-    $("shareCompressionTag").textContent = mode;
+    $("shareLinkSize").textContent = sizeText;
+    $("shareCompressionTag").textContent = tagText;
     const ne = $("photoLinkWarning");
-    if (state.portfolio.photo && state.portfolio.photo.startsWith("data:") && url.length > 10000) {
-      ne.textContent = "Note: Your uploaded photo is embedded inside the link. For a super short link, paste an Image URL or download the standalone .html file.";
-      ne.classList.remove("hidden");
-    } else ne.classList.add("hidden");
+    if (warningText) { ne.textContent = warningText; ne.classList.remove("hidden"); }
+    else ne.classList.add("hidden");
     const msg = encodeURIComponent(`Check out my portfolio (${state.portfolio.name || "Portfolio"}): ${url}`);
     $("whatsappShareBtn").href = `https://wa.me/?text=${msg}`;
     $("linkedinShareBtn").href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+  }
+  async function updateShareLink(forceRefresh) {
+    if (!state.portfolio) return;
+    const cleaned = cleanPortfolioForShare(state.portfolio);
+    const fingerprint = JSON.stringify(cleaned);
+    if (!forceRefresh && state.publishedFingerprint === fingerprint && state.shareUrl && state.shareUrl.includes("/p/")) {
+      return state.shareUrl;
+    }
+    if (state.publishingPromise) return state.publishingPromise;
+
+    $("shareLinkInput").value = "Creating short shareable link...";
+    $("shareLinkSize").textContent = "Publishing...";
+    $("shareCompressionTag").textContent = "saving";
+    $("photoLinkWarning").classList.add("hidden");
+
+    state.publishingPromise = (async () => {
+      try {
+        const res = await fetch("/api/publish", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ portfolio: cleaned }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.url) throw new Error(data.error || "Could not create short link.");
+        state.publishedFingerprint = fingerprint;
+        setShareUi(
+          data.url,
+          "permanent short link",
+          `Short link: ${data.url.length} chars (WhatsApp ready)`,
+          ""
+        );
+        return data.url;
+      } catch (err) {
+        const { token, mode } = await encodePortfolioHash(state.portfolio);
+        const fallbackUrl = `${window.location.origin}${window.location.pathname}${SHARE_PREFIX}${token}`;
+        setShareUi(
+          fallbackUrl,
+          mode + " (fallback)",
+          `Link size: ${(fallbackUrl.length / 1024).toFixed(2)} KB (${fallbackUrl.length} chars)`,
+          `Short link server unavailable (${err.message}). Using backup long link — download .html if chat apps cut it.`
+        );
+        return fallbackUrl;
+      } finally {
+        state.publishingPromise = null;
+      }
+    })();
+    return state.publishingPromise;
   }
 
   function downloadFile(c, f, m) {
@@ -833,11 +878,15 @@
     });
 
     $("copyLinkBtn").addEventListener("click", async () => {
-      if (!state.shareUrl) await updateShareLink();
-      try { await navigator.clipboard.writeText(state.shareUrl); showToast("Shareable portfolio link copied!", "success"); }
-      catch (_e) { $("shareLinkInput").select(); document.execCommand("copy"); showToast("Shareable portfolio link copied!", "success"); }
+      const url = await updateShareLink(false);
+      if (!url) return;
+      try { await navigator.clipboard.writeText(url); showToast("Short portfolio link copied!", "success"); }
+      catch (_e) { $("shareLinkInput").select(); document.execCommand("copy"); showToast("Short portfolio link copied!", "success"); }
     });
-    $("openShareTabBtn").addEventListener("click", async () => { await updateShareLink(); if (state.shareUrl) window.open(state.shareUrl, "_blank", "noopener,noreferrer"); });
+    $("openShareTabBtn").addEventListener("click", async () => {
+      const url = await updateShareLink(false);
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
+    });
     $("downloadHtmlBtn").addEventListener("click", () => {
       const slug = (state.portfolio.name || "portfolio").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "portfolio";
       downloadFile(R.buildStandaloneHtml(state.portfolio), `${slug}-portfolio.html`, "text/html;charset=utf-8");
