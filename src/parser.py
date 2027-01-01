@@ -467,7 +467,11 @@ def parse_resume(text: str) -> dict[str, Any]:
     certifications = _parse_certifications(sections["certifications"])
 
     return {
+        "layout": "split",
         "theme": "obsidian",
+        "font": "sans",
+        "photo": "",
+        "photoShape": "rounded",
         "name": contact["name"],
         "role": contact["role"],
         "summary": summary_text,
