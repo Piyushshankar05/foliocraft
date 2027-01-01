@@ -49,6 +49,22 @@ async def homepage(_request: Request) -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+async def about_page(_request: Request) -> FileResponse:
+    return FileResponse(STATIC_DIR / "about.html")
+
+
+async def contact_page(_request: Request) -> FileResponse:
+    return FileResponse(STATIC_DIR / "contact.html")
+
+
+async def privacy_page(_request: Request) -> FileResponse:
+    return FileResponse(STATIC_DIR / "privacy.html")
+
+
+async def terms_page(_request: Request) -> FileResponse:
+    return FileResponse(STATIC_DIR / "terms.html")
+
+
 async def api_health(_request: Request) -> JSONResponse:
     return JSONResponse({"status": "ok", "app": "FolioCraft"})
 
@@ -531,6 +547,10 @@ async def public_portfolio_page(request: Request) -> HTMLResponse:
 
 routes = [
     Route("/", homepage),
+    Route("/about", about_page, methods=["GET"]),
+    Route("/contact", contact_page, methods=["GET"]),
+    Route("/privacy", privacy_page, methods=["GET"]),
+    Route("/terms", terms_page, methods=["GET"]),
     Route("/p/{slug}", public_portfolio_page, methods=["GET"]),
     Route("/api/health", api_health, methods=["GET"]),
     Route("/api/sample", api_sample, methods=["GET"]),
