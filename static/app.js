@@ -21,6 +21,8 @@
     analysis: null,
     selectedFile: null,
     shareUrl: "",
+    publishedSlug: "",
+    publishedHasPin: false,
     publishedFingerprint: "",
     publishingPromise: null,
     activeTab: "upload",
@@ -93,7 +95,10 @@
     document.querySelectorAll(".nav-btn, .mb-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
     document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + tabName));
     if (tabName === "portfolio") renderPortfolioPreview();
-    if (tabName === "share") updateShareLink();
+    if (tabName === "share") {
+      if (state.publishedSlug) refreshViewsCount(state.publishedSlug);
+      updateShareLink(false);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function enableWorkspaceTabs(en) {
@@ -450,7 +455,7 @@
   /* ---------- Draft Persistence ---------- */
   function saveDraft() {
     if (!state.portfolio) return;
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ source: state.source, rawText: state.rawText, portfolio: state.portfolio, analysis: state.analysis })); } catch (_e) {}
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ source: state.source, rawText: state.rawText, portfolio: state.portfolio, analysis: state.analysis, publishedSlug: state.publishedSlug, publishedHasPin: state.publishedHasPin, shareUrl: state.shareUrl })); } catch (_e) {}
   }
   function checkDraftBanner() {
     try { $("resumeDraftBanner").classList.toggle("hidden", !localStorage.getItem(DRAFT_KEY)); } catch (_e) {}
@@ -564,6 +569,28 @@
       const m = a.jd_match; jb.classList.remove("hidden");
       jb.innerHTML = `<div class="jd-score-line"><strong>Keyword Match Score: ${m.match_score}%</strong><span class="muted">${m.matched_keywords.length} of ${m.total_keywords} keywords matched</span></div><div class="bar-track" style="margin-bottom:10px;"><div class="bar-fill" style="width:${m.match_score}%"></div></div><div class="kw-group-label">Matched (${m.matched_keywords.length})</div><div class="kw-wrap">${m.matched_keywords.map((k) => `<span class="kw-chip kw-matched">${esc(k)}</span>`).join("") || '<span class="muted small">None yet</span>'}</div><div class="kw-group-label">Missing (${m.missing_keywords.length})</div><div class="kw-wrap">${m.missing_keywords.map((k) => `<span class="kw-chip kw-missing">${esc(k)}</span>`).join("") || '<span class="muted small">All present!</span>'}</div>`;
     } else { jb.classList.add("hidden"); jb.innerHTML = ""; }
+
+    // Smart Bullet Rewriter
+    const rwCard = $("rewriteCard");
+    const rwList = $("rewriteList");
+    const suggestions = a.rewrite_suggestions || [];
+    if (rwCard && rwList) {
+      if (suggestions.length) {
+        rwCard.classList.remove("hidden");
+        rwList.innerHTML = suggestions.map((s, i) => `
+          <div class="rewrite-item">
+            <div class="rw-old">${esc(s.original)}</div>
+            <div class="rw-new">&rarr; ${esc(s.suggested)}</div>
+            <div class="rw-actions">
+              <button type="button" class="btn btn-ghost btn-xs" data-rw-copy="${i}">Copy Better Line</button>
+              <button type="button" class="btn btn-primary btn-xs" data-rw-apply="${i}">Apply to Portfolio</button>
+            </div>
+          </div>`).join("");
+      } else {
+        rwCard.classList.add("hidden");
+        rwList.innerHTML = "";
+      }
+    }
   }
 
   /* ---------- Editor Population ---------- */
@@ -581,7 +608,7 @@
     $("edExperienceList").innerHTML = (state.portfolio.experience || []).map((exp, i) => `<div class="repeat-item" data-idx="${i}"><div class="repeat-item-head"><span>Experience #${i + 1}</span><button type="button" class="btn-del" data-del-exp="${i}">Remove</button></div><div class="field-grid"><label class="field"><span>Role</span><input class="input" data-exp-field="role" data-idx="${i}" value="${esc(exp.role || "")}"/></label><label class="field"><span>Company</span><input class="input" data-exp-field="company" data-idx="${i}" value="${esc(exp.company || "")}"/></label></div><label class="field"><span>Period</span><input class="input" data-exp-field="period" data-idx="${i}" value="${esc(exp.period || "")}"/></label><label class="field"><span>Highlights (one per line)</span><textarea class="textarea" rows="3" data-exp-field="highlights" data-idx="${i}">${esc((exp.highlights || []).join("\n"))}</textarea></label></div>`).join("");
   }
   function renderProjectsEditor() {
-    $("edProjectsList").innerHTML = (state.portfolio.projects || []).map((pr, i) => `<div class="repeat-item" data-idx="${i}"><div class="repeat-item-head"><span>Project #${i + 1}</span><button type="button" class="btn-del" data-del-proj="${i}">Remove</button></div><div class="field-grid"><label class="field"><span>Project Name</span><input class="input" data-proj-field="name" data-idx="${i}" value="${esc(pr.name || "")}"/></label><label class="field"><span>Tech Stack</span><input class="input" data-proj-field="tech" data-idx="${i}" value="${esc(pr.tech || "")}"/></label></div><label class="field"><span>Link</span><input class="input" data-proj-field="link" data-idx="${i}" value="${esc(pr.link || "")}" placeholder="https://github.com/..."/></label><label class="field"><span>Description</span><textarea class="textarea" rows="2" data-proj-field="description" data-idx="${i}">${esc(pr.description || "")}</textarea></label></div>`).join("");
+    $("edProjectsList").innerHTML = (state.portfolio.projects || []).map((pr, i) => `<div class="repeat-item" data-idx="${i}"><div class="repeat-item-head"><span>Project #${i + 1}</span><button type="button" class="btn-del" data-del-proj="${i}">Remove</button></div><div class="field-grid"><label class="field"><span>Project Name</span><input class="input" data-proj-field="name" data-idx="${i}" value="${esc(pr.name || "")}"/></label><label class="field"><span>Tech Stack</span><input class="input" data-proj-field="tech" data-idx="${i}" value="${esc(pr.tech || "")}"/></label></div><div class="field-grid"><label class="field"><span>GitHub / Code URL</span><input class="input" data-proj-field="link" data-idx="${i}" value="${esc(pr.link || "")}" placeholder="https://github.com/..."/></label><label class="field"><span>Live Demo URL</span><input class="input" data-proj-field="demo" data-idx="${i}" value="${esc(pr.demo || "")}" placeholder="https://...vercel.app"/></label></div><label class="field"><span>Thumbnail Image URL (optional)</span><input class="input" data-proj-field="image" data-idx="${i}" value="${esc(pr.image || "")}" placeholder="https://.../screenshot.png"/></label><label class="field"><span>Description</span><textarea class="textarea" rows="2" data-proj-field="description" data-idx="${i}">${esc(pr.description || "")}</textarea></label></div>`).join("");
   }
   function renderEducationEditor() {
     $("edEducationList").innerHTML = (state.portfolio.education || []).map((ed, i) => `<div class="repeat-item" data-idx="${i}"><div class="repeat-item-head"><span>Education #${i + 1}</span><button type="button" class="btn-del" data-del-edu="${i}">Remove</button></div><label class="field"><span>Degree</span><input class="input" data-edu-field="degree" data-idx="${i}" value="${esc(ed.degree || "")}"/></label><div class="field-grid"><label class="field"><span>School / University</span><input class="input" data-edu-field="school" data-idx="${i}" value="${esc(ed.school || "")}"/></label><label class="field"><span>Year / Period</span><input class="input" data-edu-field="period" data-idx="${i}" value="${esc(ed.period || "")}"/></label></div><label class="field"><span>Details</span><input class="input" data-edu-field="details" data-idx="${i}" value="${esc(ed.details || "")}"/></label></div>`).join("");
@@ -608,7 +635,30 @@
     updateEditorPhotoThumb(); renderPortfolioPreview(); saveDraft();
   }
 
-  /* ---------- Share & Export ---------- */
+  /* ---------- Share, Custom Slug, PIN, QR, Views & Inbox ---------- */
+  function updateQrCode(url) {
+    const img = $("qrCodeImg");
+    const dl = $("downloadQrBtn");
+    if (!img || !dl) return;
+    if (url && url.startsWith("http") && url.length < 300) {
+      const qr = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(url)}`;
+      img.src = qr; img.classList.remove("hidden");
+      dl.href = qr; dl.classList.remove("hidden");
+    } else {
+      img.classList.add("hidden"); dl.classList.add("hidden");
+    }
+  }
+  async function refreshViewsCount(slug) {
+    const target = slug || state.publishedSlug;
+    if (!target) return;
+    try {
+      const res = await fetch(`/api/views/${encodeURIComponent(target)}`);
+      const d = await res.json();
+      if (res.ok && typeof d.views === "number") {
+        $("viewCountText").textContent = `${d.views} ${d.views === 1 ? "view" : "views"}`;
+      }
+    } catch (_e) {}
+  }
   function setShareUi(url, tagText, sizeText, warningText) {
     state.shareUrl = url;
     $("shareLinkInput").value = url;
@@ -620,39 +670,76 @@
     const msg = encodeURIComponent(`Check out my portfolio (${state.portfolio.name || "Portfolio"}): ${url}`);
     $("whatsappShareBtn").href = `https://wa.me/?text=${msg}`;
     $("linkedinShareBtn").href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+    updateQrCode(url);
   }
-  async function updateShareLink(forceRefresh) {
+  async function checkCustomSlugAvailability() {
+    const raw = $("customSlugInput").value.trim();
+    const st = $("slugStatusText");
+    if (!raw) { st.className = "muted tiny-label"; st.textContent = "Enter a username like piyushshankar to check."; return; }
+    st.className = "muted tiny-label"; st.textContent = "Checking availability...";
+    try {
+      const r = await fetch(`/api/check-slug?slug=${encodeURIComponent(raw)}`);
+      const d = await r.json();
+      if (d.slug) $("customSlugInput").value = d.slug;
+      st.className = d.available ? "tiny-label slug-ok" : "tiny-label slug-bad";
+      st.textContent = d.available ? `/p/${d.slug} is available!` : d.reason;
+    } catch (e) { st.className = "tiny-label slug-bad"; st.textContent = "Could not check availability."; }
+  }
+  async function updateShareLink(forceCustomPublish) {
     if (!state.portfolio) return;
     const cleaned = cleanPortfolioForShare(state.portfolio);
     const fingerprint = JSON.stringify(cleaned);
-    if (!forceRefresh && state.publishedFingerprint === fingerprint && state.shareUrl && state.shareUrl.includes("/p/")) {
+    const desiredSlug = $("customSlugInput") ? $("customSlugInput").value.trim() : "";
+    const pin = $("editPinInput") ? $("editPinInput").value.trim() : "";
+
+    if (!forceCustomPublish && state.publishedFingerprint === fingerprint && state.shareUrl && state.shareUrl.includes("/p/")) {
       return state.shareUrl;
     }
-    if (state.publishingPromise) return state.publishingPromise;
+    if (!forceCustomPublish && state.publishingPromise) return state.publishingPromise;
 
-    $("shareLinkInput").value = "Creating short shareable link...";
+    $("shareLinkInput").value = "Publishing short portfolio link...";
     $("shareLinkSize").textContent = "Publishing...";
     $("shareCompressionTag").textContent = "saving";
     $("photoLinkWarning").classList.add("hidden");
+
+    const isUpdatingSame = Boolean(forceCustomPublish && state.publishedSlug && (!desiredSlug || desiredSlug === state.publishedSlug) && pin && state.publishedHasPin);
+    const payload = { portfolio: cleaned };
+    if (pin) payload.edit_pin = pin;
+    if (isUpdatingSame) payload.update_slug = state.publishedSlug;
+    else if (forceCustomPublish && desiredSlug) payload.custom_slug = desiredSlug;
 
     state.publishingPromise = (async () => {
       try {
         const res = await fetch("/api/publish", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ portfolio: cleaned }),
+          body: JSON.stringify(payload),
         });
         const data = await res.json();
         if (!res.ok || !data.url) throw new Error(data.error || "Could not create short link.");
+        state.publishedSlug = data.id;
+        state.publishedHasPin = Boolean(data.has_pin);
         state.publishedFingerprint = fingerprint;
+        if ($("customSlugInput")) $("customSlugInput").value = data.id;
+        const statusMsg = data.updated ? `Updated same live link /p/${data.id}!` : (data.has_pin ? `Saved /p/${data.id} with Edit PIN!` : `Created /p/${data.id}!`);
+        if ($("slugStatusText")) { $("slugStatusText").className = "tiny-label slug-ok"; $("slugStatusText").textContent = statusMsg; }
         setShareUi(
           data.url,
-          "permanent short link",
+          data.has_pin ? "PIN-protected short link" : "permanent short link",
           `Short link: ${data.url.length} chars (WhatsApp ready)`,
           ""
         );
+        saveDraft();
+        refreshViewsCount(data.id);
+        if (forceCustomPublish) showToast(statusMsg, "success");
         return data.url;
       } catch (err) {
+        if (forceCustomPublish) {
+          showToast(err.message, "error");
+          if ($("slugStatusText")) { $("slugStatusText").className = "tiny-label slug-bad"; $("slugStatusText").textContent = err.message; }
+          if (state.shareUrl) $("shareLinkInput").value = state.shareUrl;
+          return state.shareUrl;
+        }
         const { token, mode } = await encodePortfolioHash(state.portfolio);
         const fallbackUrl = `${window.location.origin}${window.location.pathname}${SHARE_PREFIX}${token}`;
         setShareUi(
@@ -667,6 +754,28 @@
       }
     })();
     return state.publishingPromise;
+  }
+  async function loadInboxMessages() {
+    const slug = ($("customSlugInput").value.trim() || state.publishedSlug || "").toLowerCase();
+    const pin = $("editPinInput").value.trim();
+    const list = $("inboxList");
+    if (!slug || !pin) { showToast("Enter your link username and Edit PIN first.", "error"); return; }
+    list.innerHTML = '<p class="muted small" style="margin:0;">Loading messages...</p>';
+    try {
+      const r = await fetch(`/api/messages/${encodeURIComponent(slug)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ edit_pin: pin }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Could not load messages.");
+      const msgs = d.messages || [];
+      if (!msgs.length) { list.innerHTML = '<p class="muted small" style="margin:0;">No visitor messages yet on /p/' + esc(slug) + '.</p>'; return; }
+      list.innerHTML = msgs.map((m) => `<div class="inbox-item">
+        <div class="inbox-head"><strong>${esc(m.name)}</strong><a href="mailto:${esc(m.email)}" class="link-accent">${esc(m.email)}</a></div>
+        <p class="inbox-msg">${esc(m.message)}</p>
+      </div>`).join("");
+    } catch (e) { list.innerHTML = `<p class="slug-bad small" style="margin:0;">${esc(e.message)}</p>`; }
   }
 
   function downloadFile(c, f, m) {
@@ -716,6 +825,8 @@
         if (sv && sv.portfolio) {
           state.source = sv.source || "Saved Draft"; state.rawText = sv.rawText || buildTextFromPortfolio(sv.portfolio);
           state.portfolio = ensureDefaults(sv.portfolio); state.analysis = sv.analysis;
+          state.publishedSlug = sv.publishedSlug || ""; state.publishedHasPin = Boolean(sv.publishedHasPin); state.shareUrl = sv.shareUrl || "";
+          if (state.publishedSlug && $("customSlugInput")) $("customSlugInput").value = state.publishedSlug;
           enableWorkspaceTabs(true); updateAtsNavBadge(); if (state.analysis) renderAnalysis(); populateEditor(); switchTab("portfolio");
           showToast("Draft restored!", "success");
         }
@@ -883,6 +994,43 @@
       try { await navigator.clipboard.writeText(url); showToast("Short portfolio link copied!", "success"); }
       catch (_e) { $("shareLinkInput").select(); document.execCommand("copy"); showToast("Short portfolio link copied!", "success"); }
     });
+    $("checkSlugBtn").addEventListener("click", checkCustomSlugAvailability);
+    $("publishCustomBtn").addEventListener("click", () => updateShareLink(true));
+    $("refreshViewsBtn").addEventListener("click", () => refreshViewsCount());
+    $("loadInboxBtn").addEventListener("click", loadInboxMessages);
+    if ($("rewriteList")) {
+      $("rewriteList").addEventListener("click", async (e) => {
+        const suggestions = (state.analysis && state.analysis.rewrite_suggestions) || [];
+        const cp = e.target.closest("[data-rw-copy]");
+        if (cp) {
+          const item = suggestions[Number(cp.dataset.rwCopy)];
+          if (item) {
+            try { await navigator.clipboard.writeText(item.suggested); showToast("Rewritten bullet copied!", "success"); }
+            catch (_e) { showToast("Copy manually from card.", "error"); }
+          }
+          return;
+        }
+        const ap = e.target.closest("[data-rw-apply]");
+        if (ap && state.portfolio) {
+          const item = suggestions[Number(ap.dataset.rwApply)];
+          if (!item) return;
+          let replaced = false;
+          (state.portfolio.experience || []).forEach((exp) => {
+            if (!Array.isArray(exp.highlights)) return;
+            exp.highlights = exp.highlights.map((h) => {
+              if (!replaced && h.trim() === item.original.trim()) { replaced = true; return item.suggested; }
+              return h;
+            });
+          });
+          if (replaced) {
+            renderExperienceEditor(); renderPortfolioPreview(); saveDraft();
+            showToast("Bullet upgraded in your portfolio!", "success");
+          } else {
+            showToast("Open Portfolio > Edit to paste this bullet.", "success");
+          }
+        }
+      });
+    }
     $("openShareTabBtn").addEventListener("click", async () => {
       const url = await updateShareLink(false);
       if (url) window.open(url, "_blank", "noopener,noreferrer");
