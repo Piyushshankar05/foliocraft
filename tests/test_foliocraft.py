@@ -1,0 +1,108 @@
+"""Pytest tests for FolioCraft extractor, resume parser, ATS analyzer, and API."""
+
+from __future__ import annotations
+
+import io
+import zipfile
+from pathlib import Path
+
+from starlette.testclient import TestClient
+
+from server import app
+from src.analyzer import analyze_resume, match_job_description
+from src.extractor import extract_text_from_bytes
+from src.parser import parse_resume
+
+SAMPLE_PATH = Path(__file__).resolve().parent.parent / "data" / "sample_cv.txt"
+
+
+def test_parse_sample_cv_extracts_all_sections() -> None:
+    text = SAMPLE_PATH.read_text(encoding="utf-8")
+    parsed = parse_resume(text)
+    assert parsed["name"] == "Aarav Verma"
+    assert parsed["email"] == "aarav.verma@example.com"
+    assert "github.com" in parsed["github"]
+    assert "linkedin.com" in parsed["linkedin"]
+    assert len(parsed["skills"]) >= 10
+    assert len(parsed["experience"]) >= 2
+    assert len(parsed["projects"]) >= 3
+    assert len(parsed["education"]) >= 1
+    assert len(parsed["certifications"]) >= 2
+
+
+def test_analyzer_scores_strong_sample_high() -> None:
+    text = SAMPLE_PATH.read_text(encoding="utf-8")
+    parsed = parse_resume(text)
+    result = analyze_resume(text, parsed)
+    assert result["score"] >= 80
+    assert result["metrics_count"] >= 4
+    assert len(result["breakdown"]) == 6
+
+
+def test_analyzer_flags_weak_resume() -> None:
+    weak_text = "Rahul\nResponsible for worked on tasks and helped with simple coding work."
+    parsed = parse_resume(weak_text)
+    result = analyze_resume(weak_text, parsed)
+    assert result["score"] < 45
+    assert "responsible for" in result["weak_phrases_found"]
+    assert any("contact" in tip["title"].lower() for tip in result["tips"])
+
+
+def test_job_description_matcher() -> None:
+    text = SAMPLE_PATH.read_text(encoding="utf-8")
+    jd = "Looking for a developer skilled in Python, FastAPI, SQL, Kubernetes, GraphQL, and Machine Learning."
+    match = match_job_description(text, jd)
+    assert match is not None
+    assert "python" in match["matched_keywords"]
+    assert "fastapi" in match["matched_keywords"]
+    assert "kubernetes" in match["missing_keywords"]
+    assert 0 <= match["match_score"] <= 100
+
+
+def test_docx_extractor_reads_paragraphs() -> None:
+    buf = io.BytesIO()
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        '<w:body>'
+        '<w:p><w:r><w:t>Priya Sharma</w:t></w:r></w:p>'
+        '<w:p><w:r><w:t>Backend Engineer | priya@example.com</w:t></w:r></w:p>'
+        '<w:p><w:r><w:t>Skills: Python, Django, PostgreSQL, Docker</w:t></w:r></w:p>'
+        '</w:body></w:document>'
+    )
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("word/document.xml", xml)
+    extracted = extract_text_from_bytes("cv.docx", buf.getvalue())
+    assert "Priya Sharma" in extracted
+    assert "priya@example.com" in extracted
+    assert "Django" in extracted
+
+
+def test_api_endpoints_end_to_end() -> None:
+    client = TestClient(app)
+
+    r_health = client.get("/api/health")
+    assert r_health.status_code == 200
+    assert r_health.json()["status"] == "ok"
+
+    r_sample = client.get("/api/sample")
+    assert r_sample.status_code == 200
+    data = r_sample.json()
+    assert data["portfolio"]["name"] == "Aarav Verma"
+    assert data["analysis"]["score"] >= 80
+
+    r_parse = client.post(
+        "/api/parse",
+        json={
+            "text": SAMPLE_PATH.read_text(encoding="utf-8"),
+            "job_description": "Hiring for Python, React, PostgreSQL, Docker, and Kubernetes experience.",
+        },
+    )
+    assert r_parse.status_code == 200
+    jd_match = r_parse.json()["analysis"]["jd_match"]
+    assert jd_match is not None
+    assert "python" in jd_match["matched_keywords"]
+
+    r_home = client.get("/")
+    assert r_home.status_code == 200
+    assert "FolioCraft" in r_home.text
