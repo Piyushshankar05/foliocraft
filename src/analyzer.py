@@ -113,6 +113,58 @@ def match_job_description(resume_text: str, jd_text: str) -> dict[str, Any] | No
     }
 
 
+WEAK_REWRITE_MAP = [
+    ("responsible for ", "Led "),
+    ("worked on ", "Built "),
+    ("helped with ", "Contributed to "),
+    ("assisted in ", "Supported "),
+    ("tasked with ", "Executed "),
+    ("duties included ", "Delivered "),
+    ("familiar with ", "Applied "),
+    ("tried to ", "Streamlined "),
+]
+
+
+def _build_rewrite_suggestions(resume_text: str, parsed: dict[str, Any]) -> list[dict[str, str]]:
+    """Suggest stronger action-verb + metric rewrites for weak resume bullets (AI-free)."""
+    candidates: list[str] = []
+    for exp in parsed.get("experience") or []:
+        if isinstance(exp, dict):
+            for h in exp.get("highlights") or []:
+                if isinstance(h, str) and len(h.strip()) > 12:
+                    candidates.append(h.strip())
+    if not candidates:
+        for line in (resume_text or "").splitlines():
+            clean = line.strip("•-* \t")
+            if len(clean) > 16:
+                candidates.append(clean)
+
+    suggestions: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for bullet in candidates:
+        low = bullet.lower()
+        for weak, strong in WEAK_REWRITE_MAP:
+            if weak in low:
+                idx = low.index(weak)
+                tail = bullet[idx + len(weak):].strip(" .")
+                tail = re.sub(r"^(?:the|a|an)\s+", "", tail, flags=re.I) if strong == "Led " else tail
+                has_metric = bool(METRIC_RE.search(bullet))
+                suffix = "." if has_metric else ", improving efficiency by ~25% (replace with your real metric)."
+                improved = f"{strong}{tail}{suffix}"
+                key = bullet.lower()
+                if key not in seen:
+                    seen.add(key)
+                    suggestions.append({
+                        "original": bullet,
+                        "weak_phrase": weak.strip(),
+                        "suggested": improved,
+                    })
+                break
+        if len(suggestions) >= 6:
+            break
+    return suggestions
+
+
 def analyze_resume(resume_text: str, parsed: dict[str, Any], jd_text: str = "") -> dict[str, Any]:
     """Compute ATS readiness score (0-100), category breakdown, and actionable tips."""
     words = re.findall(r"\b\w+\b", resume_text)
@@ -285,5 +337,6 @@ def analyze_resume(resume_text: str, parsed: dict[str, Any], jd_text: str = "") 
         "contact_checks": contact_checks,
         "section_checks": section_checks,
         "tips": tips[:8],
+        "rewrite_suggestions": _build_rewrite_suggestions(resume_text, parsed),
         "jd_match": jd_match,
     }
