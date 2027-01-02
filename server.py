@@ -205,7 +205,6 @@ def _render_og_svg(data: dict) -> str:
         f'<text x="310" y="272" fill="#f1f5f9" font-family="Inter,Arial,sans-serif" font-size="62" font-weight="800">{name}</text>'
         f'<text x="310" y="336" fill="#94a3b8" font-family="Inter,Arial,sans-serif" font-size="30" font-weight="500">{role}</text>'
         f'{pills}'
-        '<text x="1080" y="520" text-anchor="end" fill="#64748b" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600">Built with FolioCraft</text>'
         '</svg>'
     )
 
@@ -213,7 +212,7 @@ def _render_og_svg(data: dict) -> str:
 def _render_public_page_html(slug: str, data: dict) -> str:
     name = str(data.get("name") or "Portfolio").strip() or "Portfolio"
     role = str(data.get("role") or "Personal Portfolio").strip() or "Personal Portfolio"
-    summary = str(data.get("summary") or f"View {name}'s portfolio built with FolioCraft.").strip()
+    summary = str(data.get("summary") or f"View {name}'s personal portfolio.").strip()
     desc = (summary[:155] + "...") if len(summary) > 158 else summary
 
     esc_title = html.escape(f"{name} — {role}", quote=True)
@@ -270,12 +269,11 @@ def _render_public_page_html(slug: str, data: dict) -> str:
   <div class="public-floating-bar">
     <button type="button" class="pub-pill" id="pubPrintBtn">Download PDF</button>
     <button type="button" class="pub-pill pub-pill-accent" id="pubMsgBtn">Send Message</button>
-    <a href="/" class="pub-pill">Built with FolioCraft</a>
   </div>
   <div class="pub-modal-backdrop" id="pubMsgModal" role="dialog" aria-modal="true" aria-label="Send message">
     <div class="pub-modal">
       <h3>Message {html.escape(name)}</h3>
-      <p>Send a quick note — it goes directly to the owner&apos;s FolioCraft inbox.</p>
+      <p>Send a quick note — it goes directly to the portfolio owner&apos;s inbox.</p>
       <form id="pubMsgForm">
         <input type="text" id="pmName" placeholder="Your Name" required maxlength="80" />
         <input type="email" id="pmEmail" placeholder="Your Email" required maxlength="120" />
