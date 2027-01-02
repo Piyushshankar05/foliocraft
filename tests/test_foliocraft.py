@@ -139,6 +139,8 @@ def test_short_link_publish_and_public_view(tmp_path: Path, monkeypatch) -> None
     assert 'id="appChrome"' not in page.text
     assert "Aarav Verma" in page.text
     assert "og:title" in page.text
+    assert "Built with FolioCraft" not in page.text
+    assert "FolioCraft" not in page.text
 
     # Invalid/missing slugs handled safely
     assert client.get("/api/portfolio/..bad").status_code in (400, 404)
@@ -211,6 +213,7 @@ def test_custom_slug_pin_views_messages_and_og(tmp_path: Path, monkeypatch) -> N
     og = client.get("/api/og/piyush-dev.svg")
     assert og.status_code == 200 and "image/svg+xml" in og.headers["content-type"]
     assert "Aarav Verma" in og.text
+    assert "Built with FolioCraft" not in og.text
 
     weak_cv = "Rahul\n- Responsible for managing daily backend deployments."
     weak_parsed = parse_resume(weak_cv)
