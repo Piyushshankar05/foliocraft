@@ -486,17 +486,20 @@
       const data = ensureDefaults(await decodePortfolioHash(h.slice(SHARE_PREFIX.length)));
       $("dynamicPortfolioStyle").textContent = R.getPortfolioCss(data, "#publicPortfolioMount");
       $("publicPortfolioMount").innerHTML = R.renderPortfolioInner(data, { interactive: false });
-      document.title = (data.name || "Portfolio") + " — FolioCraft";
+      document.title = (data.name || "Portfolio") + (data.role ? " — " + data.role : "");
       $("appChrome").classList.add("hidden");
       $("publicPortfolioView").classList.remove("hidden");
-      $("buildOwnBtn").onclick = (e) => {
-        e.preventDefault();
-        window.history.replaceState(null, "", window.location.pathname);
-        $("publicPortfolioView").classList.add("hidden");
-        $("appChrome").classList.remove("hidden");
-        document.title = "FolioCraft — CV to Portfolio & ATS Analyzer";
-        switchTab("upload");
-      };
+      const bob = $("buildOwnBtn");
+      if (bob) {
+        bob.onclick = (e) => {
+          e.preventDefault();
+          window.history.replaceState(null, "", window.location.pathname);
+          $("publicPortfolioView").classList.add("hidden");
+          $("appChrome").classList.remove("hidden");
+          document.title = "FolioCraft — CV to Portfolio & ATS Analyzer";
+          switchTab("upload");
+        };
+      }
       return true;
     } catch (err) {
       showToast("Invalid portfolio link: " + err.message, "error");
